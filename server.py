@@ -11,30 +11,114 @@ app = Flask(__name__)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 GAMES_FILE = os.path.join(BASE_DIR, "games.json")
 
-STEAM_APP_IDS = {
-    "left-4-dead-2": 550,
-    "gta-v": 271590,
-    "the-forest": 242760,
-    "counter-strike-2": 730,
-    "cyberpunk-2077": 1091500,
-    "witcher-3": 292030,
-    "red-dead-redemption-2": 1174180,
-    "god-of-war-2018": 1593500,
-    "far-cry-3": 220240,
-    "dying-light": 239140,
-    "metro-exodus": 412020,
-    "rust": 252490,
-    "elden-ring": 1245620,
-    "resident-evil-4": 2050650,
-    "phasmophobia": 739630,
-    "lethal-company": 1966720,
-    "terraria": 105600,
-    "skyrim": 489830,
-    "outlast": 238320,
-    "subnautica": 264710,
-    "days-gone": 1259420,
-    "ready-or-not": 1144200
-}
+# 100+ mashhur PC o'yinlarning aniq Steam AppID va nomlari
+CURATED_100_GAMES = [
+    (271590, "Grand Theft Auto V", ["story", "multiplayer", "gun", "3d", "open-world", "action"]),
+    (550, "Left 4 Dead 2", ["multiplayer", "co-op", "3d", "gun", "horror", "action"]),
+    (242760, "The Forest", ["survival", "multiplayer", "co-op", "3d", "horror", "story", "open-world"]),
+    (1326470, "Sons Of The Forest", ["survival", "multiplayer", "co-op", "3d", "horror", "open-world"]),
+    (730, "Counter-Strike 2", ["multiplayer", "gun", "3d", "action"]),
+    (1174180, "Red Dead Redemption 2", ["story", "multiplayer", "gun", "3d", "open-world", "action"]),
+    (1091500, "Cyberpunk 2077", ["story", "gun", "3d", "rpg", "open-world", "action"]),
+    (292030, "The Witcher 3: Wild Hunt", ["story", "3d", "rpg", "open-world", "action"]),
+    (1593500, "God of War", ["story", "3d", "action", "rpg"]),
+    (2322010, "God of War Ragnarök", ["story", "3d", "action", "rpg"]),
+    (1245620, "ELDEN RING", ["story", "co-op", "multiplayer", "3d", "rpg", "open-world", "action"]),
+    (252490, "Rust", ["survival", "multiplayer", "gun", "3d", "open-world", "action"]),
+    (239140, "Dying Light", ["survival", "co-op", "multiplayer", "3d", "horror", "open-world", "action"]),
+    (534380, "Dying Light 2 Stay Human", ["survival", "co-op", "3d", "horror", "open-world", "action"]),
+    (220240, "Far Cry 3", ["story", "co-op", "gun", "3d", "open-world", "action"]),
+    (298110, "Far Cry 4", ["story", "co-op", "gun", "3d", "open-world", "action"]),
+    (552520, "Far Cry 5", ["story", "co-op", "gun", "3d", "open-world", "action"]),
+    (2369390, "Far Cry 6", ["story", "co-op", "gun", "3d", "open-world", "action"]),
+    (412020, "Metro Exodus", ["story", "gun", "3d", "survival", "horror", "action"]),
+    (286690, "Metro 2033 Redux", ["story", "gun", "3d", "survival", "horror", "action"]),
+    (287390, "Metro: Last Light Redux", ["story", "gun", "3d", "survival", "horror", "action"]),
+    (2050650, "Resident Evil 4", ["story", "gun", "3d", "survival", "horror", "action"]),
+    (883710, "Resident Evil 2", ["story", "gun", "3d", "survival", "horror", "action"]),
+    (952060, "Resident Evil 3", ["story", "gun", "3d", "survival", "horror", "action"]),
+    (1196590, "Resident Evil Village", ["story", "gun", "3d", "survival", "horror", "action"]),
+    (418370, "Resident Evil 7 Biohazard", ["story", "gun", "3d", "survival", "horror"]),
+    (739630, "Phasmophobia", ["co-op", "multiplayer", "3d", "horror"]),
+    (1966720, "Lethal Company", ["co-op", "multiplayer", "3d", "horror", "survival"]),
+    (1144200, "Ready or Not", ["co-op", "multiplayer", "gun", "3d", "action"]),
+    (489830, "The Elder Scrolls V: Skyrim Special Edition", ["story", "3d", "rpg", "open-world", "action"]),
+    (238320, "Outlast", ["story", "3d", "horror", "survival"]),
+    (414700, "Outlast 2", ["story", "3d", "horror", "survival"]),
+    (1304930, "The Outlast Trials", ["co-op", "multiplayer", "3d", "horror", "survival"]),
+    (264710, "Subnautica", ["survival", "3d", "horror", "open-world", "story"]),
+    (848450, "Subnautica: Below Zero", ["survival", "3d", "open-world", "story"]),
+    (1259420, "Days Gone", ["story", "gun", "3d", "open-world", "survival", "action"]),
+    (105600, "Terraria", ["2d", "survival", "multiplayer", "co-op", "action", "rpg"]),
+    (1817070, "Marvel's Spider-Man Remastered", ["story", "3d", "open-world", "action"]),
+    (1817190, "Marvel's Spider-Man: Miles Morales", ["story", "3d", "open-world", "action"]),
+    (2215430, "Ghost of Tsushima DIRECTOR'S CUT", ["story", "multiplayer", "3d", "open-world", "action"]),
+    (1151640, "Horizon Zero Dawn Complete Edition", ["story", "3d", "rpg", "open-world", "action"]),
+    (2420110, "Horizon Forbidden West Complete Edition", ["story", "3d", "rpg", "open-world", "action"]),
+    (1888930, "The Last of Us Part I", ["story", "gun", "3d", "survival", "horror", "action"]),
+    (1659420, "UNCHARTED: Legacy of Thieves Collection", ["story", "gun", "3d", "action"]),
+    (2358720, "Black Myth: Wukong", ["story", "3d", "rpg", "action"]),
+    (1086940, "Baldur's Gate 3", ["story", "co-op", "multiplayer", "3d", "rpg"]),
+    (814380, "Sekiro: Shadows Die Twice", ["story", "3d", "action", "rpg"]),
+    (374320, "DARK SOULS III", ["story", "co-op", "multiplayer", "3d", "rpg", "action"]),
+    (570940, "DARK SOULS: REMASTERED", ["story", "co-op", "3d", "rpg", "action"]),
+    (1627720, "Lies of P", ["story", "3d", "rpg", "action"]),
+    (1551360, "Forza Horizon 5", ["multiplayer", "3d", "open-world", "action"]),
+    (1293830, "Forza Horizon 4", ["multiplayer", "3d", "open-world", "action"]),
+    (1222670, "The Sims 4", ["3d", "open-world"]),
+    (377160, "Fallout 4", ["story", "gun", "3d", "rpg", "open-world", "survival"]),
+    (22380, "Fallout: New Vegas", ["story", "gun", "3d", "rpg", "open-world"]),
+    (381210, "Dead by Daylight", ["multiplayer", "co-op", "3d", "horror", "survival"]),
+    (578080, "PUBG: BATTLEGROUNDS", ["multiplayer", "gun", "3d", "survival", "action"]),
+    (1172470, "Apex Legends", ["multiplayer", "gun", "3d", "action"]),
+    (1938090, "Call of Duty", ["multiplayer", "gun", "3d", "action"]),
+    (7940, "Call of Duty 4: Modern Warfare", ["story", "multiplayer", "gun", "3d", "action"]),
+    (10180, "Call of Duty: Modern Warfare 2", ["story", "multiplayer", "gun", "3d", "action"]),
+    (42680, "Call of Duty: Modern Warfare 3", ["story", "multiplayer", "gun", "3d", "action"]),
+    (202970, "Call of Duty: Black Ops II", ["story", "multiplayer", "gun", "3d", "action"]),
+    (311210, "Call of Duty: Black Ops III", ["story", "co-op", "multiplayer", "gun", "3d", "action"]),
+    (1238840, "Battlefield 1", ["story", "multiplayer", "gun", "3d", "action"]),
+    (1238810, "Battlefield V", ["story", "multiplayer", "gun", "3d", "action"]),
+    (1517290, "Battlefield 2042", ["multiplayer", "gun", "3d", "action"]),
+    (359550, "Tom Clancy's Rainbow Six Siege", ["multiplayer", "gun", "3d", "action"]),
+    (225540, "Just Cause 3", ["gun", "3d", "open-world", "action"]),
+    (517630, "Just Cause 4", ["gun", "3d", "open-world", "action"]),
+    (243470, "Watch_Dogs", ["story", "gun", "3d", "open-world", "action"]),
+    (447040, "Watch_Dogs 2", ["story", "co-op", "gun", "3d", "open-world", "action"]),
+    (2239550, "Watch Dogs: Legion", ["story", "co-op", "gun", "3d", "open-world", "action"]),
+    (812140, "Assassin's Creed Odyssey", ["story", "3d", "rpg", "open-world", "action"]),
+    (582160, "Assassin's Creed Origins", ["story", "3d", "rpg", "open-world", "action"]),
+    (2208920, "Assassin's Creed Valhalla", ["story", "3d", "rpg", "open-world", "action"]),
+    (242050, "Assassin's Creed IV Black Flag", ["story", "3d", "open-world", "action"]),
+    (203160, "Tomb Raider", ["story", "gun", "3d", "survival", "action"]),
+    (391220, "Rise of the Tomb Raider", ["story", "gun", "3d", "survival", "action"]),
+    (750920, "Shadow of the Tomb Raider", ["story", "gun", "3d", "survival", "action"]),
+    (1659040, "HITMAN World of Assassination", ["story", "gun", "3d", "action"]),
+    (204100, "Max Payne 3", ["story", "gun", "3d", "action"]),
+    (12210, "Grand Theft Auto IV: The Complete Edition", ["story", "gun", "3d", "open-world", "action"]),
+    (1547000, "Grand Theft Auto: San Andreas – The Definitive Edition", ["story", "gun", "3d", "open-world", "action"]),
+    (1030840, "Mafia: Definitive Edition", ["story", "gun", "3d", "open-world", "action"]),
+    (1030830, "Mafia II: Definitive Edition", ["story", "gun", "3d", "open-world", "action"]),
+    (234140, "Mad Max", ["story", "3d", "open-world", "survival", "action"]),
+    (241930, "Middle-earth: Shadow of Mordor", ["story", "3d", "rpg", "open-world", "action"]),
+    (356190, "Middle-earth: Shadow of War", ["story", "3d", "rpg", "open-world", "action"]),
+    (208650, "Batman: Arkham Knight", ["story", "3d", "open-world", "action"]),
+    (200260, "Batman: Arkham City - Game of the Year Edition", ["story", "3d", "open-world", "action"]),
+    (601150, "Devil May Cry 5", ["story", "3d", "action"]),
+    (782330, "DOOM Eternal", ["story", "gun", "3d", "action"]),
+    (379720, "DOOM", ["story", "gun", "3d", "action"]),
+    (612880, "Wolfenstein II: The New Colossus", ["story", "gun", "3d", "action"]),
+    (346110, "ARK: Survival Evolved", ["survival", "multiplayer", "co-op", "3d", "open-world"]),
+    (892970, "Valheim", ["survival", "multiplayer", "co-op", "3d", "open-world", "rpg"]),
+    (275850, "No Man's Sky", ["survival", "multiplayer", "co-op", "3d", "open-world"]),
+    (1623730, "Palworld", ["survival", "multiplayer", "co-op", "3d", "open-world", "rpg"]),
+    (548430, "Deep Rock Galactic", ["co-op", "multiplayer", "gun", "3d", "action"]),
+    (553850, "HELLDIVERS 2", ["co-op", "multiplayer", "gun", "3d", "action"]),
+    (648800, "Raft", ["survival", "co-op", "multiplayer", "3d", "open-world"]),
+    (413150, "Stardew Valley", ["2d", "co-op", "multiplayer", "rpg"]),
+    (4000, "Garry's Mod", ["multiplayer", "co-op", "3d", "open-world"]),
+    (620, "Portal 2", ["story", "co-op", "3d"])
+]
 
 TAG_SEARCH_TERMS = {
     "multiplayer": ["multiplayer", "online pvp", "mmo"],
@@ -79,7 +163,6 @@ def slugify_underscore(text):
 
 
 def decode_bing_url(raw_link):
-    """Bing redirect (bing.com/ck/a?...&u=a1...) bo'lsa ichidagi haqiqiy URL ni chiqaradi."""
     if "bing.com/ck/a" in raw_link:
         parsed = urllib.parse.urlparse(raw_link)
         qs = urllib.parse.parse_qs(parsed.query)
@@ -97,11 +180,9 @@ def decode_bing_url(raw_link):
 
 
 def search_web_for_domain(domain_filter, title):
-    """Istalgan saytdan aynan shu o'yinning to'g'ridan-to'g'ri maqola havolasini topadi."""
     query = urllib.parse.quote(f'site:{domain_filter} "{title}"')
     found_urls = []
 
-    # 1. Bing RSS orqali
     try:
         rss_url = f"https://www.bing.com/search?q={query}&format=rss"
         xml = fetch_text(rss_url, timeout=5)
@@ -112,7 +193,6 @@ def search_web_for_domain(domain_filter, title):
     except Exception:
         pass
 
-    # 2. DuckDuckGo HTML orqali (agar Bing bo'sh qaytarsa)
     if not found_urls:
         try:
             ddg_url = f"https://html.duckduckgo.com/html/?q={query}"
@@ -128,14 +208,11 @@ def search_web_for_domain(domain_filter, title):
 
 
 def find_byxatab_direct_url(title):
-    """byXatab saytidan har qanday o'yinning ID raqamli ichki sahifasini topadi."""
-    # 1. Qidiruv indeksi orqali aniq o'yin sahifasi (/games/torrent_igry/.../2009-5-1-0-3571)
     urls = search_web_for_domain("byxatab.com/games/torrent_igry", title)
     for u in urls:
         if re.search(r"/games/torrent_igry/[^/]+/[^/]+/[\d-]+", u):
             return u
 
-    # 2. To'g'ridan-to'g'ri byxatab.com ichki qidiruvidan nisbiy va to'liq havolalarni olish
     encoded = urllib.parse.quote(title)
     search_url = f"https://byxatab.com/index.php?do=search&subaction=search&story={encoded}"
     try:
@@ -147,13 +224,11 @@ def find_byxatab_direct_url(title):
     except Exception:
         pass
 
-    # 3. Google orqali to'g'ridan-to'g'ri birinchi natijaga o'tish (hech qachon xato sahifa chiqmaydi)
     q_lucky = urllib.parse.quote(f"site:byxatab.com/games/torrent_igry {title}")
     return f"https://www.google.com/search?btnI=1&q={q_lucky}"
 
 
 def find_fitgirl_direct_url(title):
-    """FitGirl Repacks saytidan har qanday o'yinning to'g'ridan-to'g'ri yuklash sahifasini topadi."""
     slug = slugify(title)
     urls = search_web_for_domain("fitgirl-repacks.site", title)
     for u in urls:
@@ -167,7 +242,6 @@ def find_fitgirl_direct_url(title):
         ):
             return clean
 
-    # Agar indeksda topilmasa, to'g'ridan-to'g'ri o'yinning slug sahifasini qaytaramiz (?s= emas!)
     return f"https://fitgirl-repacks.site/{slug}/" if slug else "https://fitgirl-repacks.site/"
 
 
@@ -220,6 +294,49 @@ def resolve_all_links(title, steam_app_id=None):
     return links
 
 
+def build_default_catalog():
+    catalog = []
+    seen = set()
+    for app_id, title, tags in CURATED_100_GAMES[:100]:
+        key = title.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        catalog.append({
+            "id": slugify(title) or f"steam-{app_id}",
+            "steam_app_id": app_id,
+            "title": title,
+            "description": f"{title} — o'yin haqida batafsil ma'lumot, kadrlar va yuklab olish sahifalari.",
+            "release_date": "—",
+            "size": "Manbaga qarab",
+            "rating": "9.2",
+            "is_popular": True,
+            "is_new": False,
+            "cover": f"https://cdn.cloudflare.steamstatic.com/steam/apps/{app_id}/header.jpg",
+            "screenshots": [],
+            "tags": tags,
+            "min_specs": {
+                "cpu": "Intel Core i3 / AMD Ryzen 3",
+                "gpu": "NVIDIA GTX 750 Ti / AMD RX 550",
+                "ram": "8 GB"
+            },
+            "max_specs": {
+                "cpu": "Intel Core i5 / AMD Ryzen 5",
+                "gpu": "NVIDIA GTX 1060 / AMD RX 580",
+                "ram": "16 GB"
+            },
+            "links": []
+        })
+    return catalog
+
+
+DEFAULT_CATALOG = build_default_catalog()
+
+
+def load_raw_games():
+    return DEFAULT_CATALOG
+
+
 def steam_item_to_game(item, tags=None):
     app_id = item.get("id")
     real_title = item.get("name") or "O'yin"
@@ -253,9 +370,8 @@ def steam_item_to_game(item, tags=None):
 
 
 def enrich_full_game(game):
-    gid = game.get("id", "")
     title = game.get("title", "")
-    app_id = game.get("steam_app_id") or STEAM_APP_IDS.get(gid)
+    app_id = game.get("steam_app_id")
 
     if not app_id and game.get("cover"):
         m = re.search(r"/apps/(\d+)/", game["cover"])
@@ -291,13 +407,6 @@ def enrich_full_game(game):
     return game
 
 
-def load_raw_games():
-    if not os.path.exists(GAMES_FILE):
-        return []
-    with open(GAMES_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -316,7 +425,7 @@ def api_game_details():
 
     for g in load_raw_games():
         if (gid and g.get("id") == gid) or (title and g.get("title", "").lower() == title.lower()):
-            return jsonify(enrich_full_game(g))
+            return jsonify(enrich_full_game(dict(g)))
 
     base = {
         "id": gid or slugify(title),
@@ -358,9 +467,9 @@ def api_filter():
             if title and title.lower() not in seen:
                 results.append(steam_item_to_game(item, tags=tags))
                 seen.add(title.lower())
-            if len(results) >= 24:
+            if len(results) >= 30:
                 break
-        if len(results) >= 24:
+        if len(results) >= 30:
             break
 
     return jsonify(results)
@@ -383,12 +492,14 @@ def api_suggest():
                 "id": g.get("id"),
                 "title": title,
                 "cover": g.get("cover", ""),
-                "app_id": STEAM_APP_IDS.get(g.get("id"), "")
+                "app_id": g.get("steam_app_id", "")
             })
             seen_titles.add(title.lower())
+        if len(suggestions) >= 5:
+            break
 
-    if len(suggestions) < 7:
-        for item in search_steam_items(q, limit=7):
+    if len(suggestions) < 8:
+        for item in search_steam_items(q, limit=8):
             title = item.get("name", "").strip()
             if title and title.lower() not in seen_titles:
                 suggestions.append({
@@ -398,7 +509,7 @@ def api_suggest():
                     "app_id": item.get("id", "")
                 })
                 seen_titles.add(title.lower())
-            if len(suggestions) >= 7:
+            if len(suggestions) >= 8:
                 break
 
     return jsonify(suggestions)
@@ -415,11 +526,11 @@ def api_search():
     seen = set()
 
     for g in load_raw_games():
-        if q_lower in g.get("title", "").lower() or any(q_lower in t.lower() for t in g.get("tags", [])):
+        if q_lower in g.get("title", "").lower():
             results.append(g)
             seen.add(g.get("title", "").lower())
 
-    for item in search_steam_items(q, limit=12):
+    for item in search_steam_items(q, limit=15):
         title = item.get("name", "").strip()
         if title and title.lower() not in seen:
             results.append(steam_item_to_game(item))
