@@ -441,15 +441,22 @@
 
       const tagsParam = Array.from(selectedTags).join(',');
       sectionTitle.textContent = `Filtr bo‘yicha o‘yinlar (${tagsParam})`;
-      gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">Mos o‘yinlar qidirilmoqda...</p>';
+      gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">O‘yinlar yuklanmoqda...</p>';
 
       try {
         const res = await fetch(`/api/filter?tags=${encodeURIComponent(tagsParam)}`);
         const filtered = await res.json();
-        renderGames(filtered);
-      } catch (e) {
-        gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">Filtrlashda xatolik yuz berdi.</p>';
-      }
+        if (Array.isArray(filtered) && filtered.length > 0) {
+          renderGames(filtered);
+          return;
+        }
+      } catch (e) {}
+
+      const fallback = allGames.filter(g => {
+        const gTags = (g.tags || []).map(t => t.toLowerCase());
+        return Array.from(selectedTags).some(t => gTags.includes(t.toLowerCase()));
+      });
+      renderGames(fallback);
     }
 
     function renderGames(list) {
@@ -556,13 +563,13 @@
         <p class="modal-desc">${escapeHtml(game.description || '')}</p>
         <div class="specs-grid">
           <div class="spec-card">
-            <h4>Minimal talablar</h4>
+            <h4>Minimal setup</h4>
             <div>CPU: ${escapeHtml(minSpecs.cpu || '—')}</div>
             <div>GPU: ${escapeHtml(minSpecs.gpu || '—')}</div>
             <div>RAM: ${escapeHtml(minSpecs.ram || '—')}</div>
           </div>
           <div class="spec-card">
-            <h4>Tavsiya etilgan</h4>
+            <h4>Tavsiya etilgan setup</h4>
             <div>CPU: ${escapeHtml(maxSpecs.cpu || '—')}</div>
             <div>GPU: ${escapeHtml(maxSpecs.gpu || '—')}</div>
             <div>RAM: ${escapeHtml(maxSpecs.ram || '—')}</div>
@@ -681,3 +688,57 @@
       selectedTags.clear();
       searchInput.value = '';
       suggestionsDropdown.classList.remove('open');
+      applyFilters();
+    });
+
+    let startY = 0;
+    let scrollStart = 0;
+
+    gamesGrid.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      movedDuringDrag = false;
+      startY = e.pageY;
+      scrollStart = window.scrollY;
+      gamesGrid.classList.add('dragging');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dy = e.pageY - startY;
+      if (Math.abs(dy) > 5) {
+        movedDuringDrag = true;
+        window.scrollTo(0, scrollStart - dy);
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      gamesGrid.classList.remove('dragging');
+    });
+
+    gamesGrid.addEventListener('click', (e) => {
+      if (movedDuringDrag) return;
+      const card = e.target.closest('.game-card');
+      if (!card) return;
+      const idx = Number(card.dataset.index);
+      if (currentDisplayedGames[idx]) {
+        openGameModal(currentDisplayedGames[idx]);
+      }
+    });
+
+    gameModal.addEventListener('click', (e) => {
+      if (e.target === gameModal) closeGameModal();
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
