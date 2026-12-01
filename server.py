@@ -1,4 +1,3 @@
-import base64
 import json
 import os
 import re
@@ -112,6 +111,15 @@ CURATED_100_GAMES = [
     (548430, "Deep Rock Galactic", "3 GB", "9.6", ["co-op", "multiplayer", "gun", "3d", "action"])
 ]
 
+FALLBACK_PREMIERES = [
+    {"steam_app_id": 2246340, "title": "Monster Hunter Wilds", "badge": "PREMYERA", "subtitle": "Steam’da yangi premyera", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2246340/header.jpg"},
+    {"steam_app_id": 1771300, "title": "Kingdom Come: Deliverance II", "badge": "PREMYERA", "subtitle": "Steam’da yangi reliz", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1771300/header.jpg"},
+    {"steam_app_id": 2358720, "title": "Black Myth: Wukong", "badge": "PREMYERA", "subtitle": "Top Action RPG", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2358720/header.jpg"},
+    {"steam_app_id": 2183900, "title": "Warhammer 40,000: Space Marine 2", "badge": "PREMYERA", "subtitle": "Aksion & Co-op", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2183900/header.jpg"},
+    {"steam_app_id": 1643320, "title": "S.T.A.L.K.E.R. 2: Heart of Chornobyl", "badge": "PREMYERA", "subtitle": "Ochiq dunyo Survival", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1643320/header.jpg"},
+    {"steam_app_id": 2215430, "title": "Ghost of Tsushima DIRECTOR'S CUT", "badge": "PREMYERA", "subtitle": "PC reliz", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2215430/header.jpg"}
+]
+
 TAG_SEARCH_TERMS = {
     "multiplayer": ["multiplayer", "online pvp", "mmo", "multiplayer action", "online co-op"],
     "co-op": ["co-op", "cooperative", "online co-op", "local co-op", "multiplayer co-op"],
@@ -124,6 +132,11 @@ TAG_SEARCH_TERMS = {
     "rpg": ["rpg", "action rpg", "jrpg", "party-based rpg", "fantasy rpg"]
 }
 
+NON_GAME_PATTERNS = re.compile(
+    r"\b(soundtrack|ost|original soundtrack|artbook|demo|playtest|dedicated server|sdk|tool|wallpaper|season pass|expansion pack)\b",
+    flags=re.I
+)
+
 STEAM_DETAILS_CACHE = {}
 STEAM_REVIEWS_CACHE = {}
 LINKS_CACHE = {}
@@ -132,6 +145,12 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Accept-Language": "en-US,en;q=0.9,ru;q=0.8"
 }
+
+
+def is_likely_game_title(title):
+    if not title:
+        return False
+    return not bool(NON_GAME_PATTERNS.search(title))
 
 
 def fetch_text(url, timeout=6):
@@ -162,7 +181,7 @@ def clean_req_line(raw_html):
     return txt
 
 
-def parse_steam_specs_and_size(pc_req_block, fallback_size="Ma'lumot topilmadi"):
+def parse_steam_specs_and_size(pc_req_block, fallback_size="Hali e'lon qilinmagan"):
     default_min = {"cpu": "Intel Core i3 / AMD Ryzen 3", "gpu": "NVIDIA GTX 750 Ti / AMD RX 550", "ram": "8 GB"}
     default_rec = {"cpu": "Intel Core i5 / AMD Ryzen 5", "gpu": "NVIDIA GTX 1060 / AMD RX 580", "ram": "16 GB"}
     if not isinstance(pc_req_block, dict):
@@ -184,11 +203,18 @@ def parse_steam_specs_and_size(pc_req_block, fallback_size="Ma'lumot topilmadi")
             r"(?:Memory|RAM)\s*:?\s*([^.;\n]+?)(?=\s*(?:Graphics|Video Card|GPU|DirectX|Storage|Hard Drive|$))",
             clean, flags=re.I
         )
-        return {
-            "cpu": cpu_m.group(1).strip() if cpu_m else fallback["cpu"],
-            "gpu": gpu_m.group(1).strip() if gpu_m else fallback["gpu"],
-            "ram": ram_m.group(1).strip() if ram_m else fallback["ram"]
-        }
+        cpu_val = cpu_m.group(1).strip() if cpu_m else fallback["cpu"]
+        gpu_val = gpu_m.group(1).strip() if gpu_m else fallback["gpu"]
+        ram_val = ram_m.group(1).strip() if ram_m else fallback["ram"]
+
+        if re.search(r"\bTBD\b", cpu_val, flags=re.I):
+            cpu_val = fallback["cpu"]
+        if re.search(r"\bTBD\b", gpu_val, flags=re.I):
+            gpu_val = fallback["gpu"]
+        if re.search(r"\bTBD\b", ram_val, flags=re.I):
+            ram_val = fallback["ram"]
+
+        return {"cpu": cpu_val, "gpu": gpu_val, "ram": ram_val}
 
     min_s = extract_one(pc_req_block.get("minimum"), default_min)
     rec_s = extract_one(pc_req_block.get("recommended"), default_rec)
@@ -232,57 +258,7 @@ def fetch_steam_real_rating(app_id, details=None):
     return "—"
 
 
-def decode_bing_url(raw_link):
-    if "bing.com/ck/a" in raw_link:
-        parsed = urllib.parse.urlparse(raw_link)
-        qs = urllib.parse.parse_qs(parsed.query)
-        u_vals = qs.get("u", [])
-        if u_vals:
-            val = u_vals[0]
-            if val.startswith("a1"):
-                b64 = val[2:]
-                b64 += "=" * ((4 - len(b64) % 4) % 4)
-                try:
-                    return base64.urlsafe_b64decode(b64).decode("utf-8", errors="ignore")
-                except Exception:
-                    pass
-    return raw_link
-
-
-def search_web_for_domain(domain_filter, title):
-    query = urllib.parse.quote(f'site:{domain_filter} "{title}"')
-    found_urls = []
-
-    try:
-        rss_url = f"https://www.bing.com/search?q={query}&format=rss"
-        xml = fetch_text(rss_url, timeout=5)
-        for raw_link in re.findall(r"<link>([^<]+)</link>", xml):
-            clean = decode_bing_url(raw_link.strip())
-            if domain_filter in clean:
-                found_urls.append(clean)
-    except Exception:
-        pass
-
-    if not found_urls:
-        try:
-            ddg_url = f"https://html.duckduckgo.com/html/?q={query}"
-            html = fetch_text(ddg_url, timeout=5)
-            for enc_u in re.findall(r"uddg=([^&\"']+)", html):
-                decoded = urllib.parse.unquote(enc_u)
-                if domain_filter in decoded:
-                    found_urls.append(decoded)
-        except Exception:
-            pass
-
-    return found_urls
-
-
 def find_byxatab_direct_url(title):
-    urls = search_web_for_domain("byxatab.com/games/torrent_igry", title)
-    for u in urls:
-        if re.search(r"/games/torrent_igry/[^/]+/[^/]+/[\d-]+", u):
-            return u
-
     encoded = urllib.parse.quote(title)
     search_url = f"https://byxatab.com/index.php?do=search&subaction=search&story={encoded}"
     try:
@@ -293,26 +269,38 @@ def find_byxatab_direct_url(title):
             return first if first.startswith("http") else f"https://byxatab.com{first}"
     except Exception:
         pass
-
-    q_lucky = urllib.parse.quote(f"site:byxatab.com/games/torrent_igry {title}")
-    return f"https://www.google.com/search?btnI=1&q={q_lucky}"
+    return search_url
 
 
 def find_fitgirl_direct_url(title):
-    slug = slugify(title)
-    urls = search_web_for_domain("fitgirl-repacks.site", title)
-    for u in urls:
-        clean = u.strip()
-        if (
-            clean not in ("https://fitgirl-repacks.site", "https://fitgirl-repacks.site/")
-            and "/tag/" not in clean
-            and "/category/" not in clean
-            and "/page/" not in clean
-            and "?s=" not in clean
-        ):
-            return clean
+    encoded = urllib.parse.quote(title)
+    search_url = f"https://fitgirl-repacks.site/?s={encoded}"
+    try:
+        html = fetch_text(search_url, timeout=5)
+        for u in re.findall(r'href="(https://fitgirl-repacks\.site/[^"/?#]+/)"', html):
+            if "/tag/" not in u and "/category/" not in u and "/page/" not in u and "/author/" not in u:
+                return u
+    except Exception:
+        pass
+    return search_url
 
-    return f"https://fitgirl-repacks.site/{slug}/" if slug else "https://fitgirl-repacks.site/"
+
+def find_dodi_direct_url(title):
+    encoded = urllib.parse.quote(title)
+    search_url = f"https://dodi-repacks.site/?s={encoded}"
+    try:
+        html = fetch_text(search_url, timeout=5)
+        for u in re.findall(r'href="(https://dodi-repacks\.site/[^"/?#]+/)"', html):
+            if "/tag/" not in u and "/category/" not in u and "/page/" not in u and "/author/" not in u:
+                return u
+    except Exception:
+        pass
+    return search_url
+
+
+def find_rutracker_direct_url(title):
+    encoded = urllib.parse.quote(title)
+    return f"https://rutracker.org/forum/tracker.php?nm={encoded}"
 
 
 def search_steam_items(query, limit=25):
@@ -320,7 +308,9 @@ def search_steam_items(query, limit=25):
     url = f"https://store.steampowered.com/api/storesearch/?term={encoded}&l=english&cc=US"
     try:
         data = fetch_json(url, timeout=5)
-        return data.get("items", [])[:limit]
+        raw_items = data.get("items", [])
+        filtered = [it for it in raw_items if is_likely_game_title(it.get("name", ""))]
+        return filtered[:limit]
     except Exception:
         return []
 
@@ -352,13 +342,12 @@ def resolve_all_links(title, steam_app_id=None):
     else:
         steam_url = f"https://store.steampowered.com/search/?term={urllib.parse.quote(title)}"
 
-    fitgirl_url = find_fitgirl_direct_url(title)
-    byxatab_url = find_byxatab_direct_url(title)
-
     links = [
         {"label": "Steam", "url": steam_url},
-        {"label": "FitGirl Repacks", "url": fitgirl_url},
-        {"label": "byXatab", "url": byxatab_url}
+        {"label": "FitGirl Repacks", "url": find_fitgirl_direct_url(title)},
+        {"label": "DODI Repacks", "url": find_dodi_direct_url(title)},
+        {"label": "byXatab", "url": find_byxatab_direct_url(title)},
+        {"label": "RuTracker", "url": find_rutracker_direct_url(title)}
     ]
     LINKS_CACHE[cache_key] = links
     return links
@@ -459,7 +448,7 @@ def enrich_full_game(game):
             if shots:
                 game["screenshots"] = shots
 
-            current_sz = game.get("size") or "Ma'lumot topilmadi"
+            current_sz = game.get("size") or "Hali e'lon qilinmagan"
             min_s, rec_s, parsed_sz = parse_steam_specs_and_size(details.get("pc_requirements"), fallback_size=current_sz)
             game["min_specs"] = min_s
             game["max_specs"] = rec_s
@@ -478,6 +467,57 @@ def enrich_full_game(game):
 @app.route("/")
 def index():
     return render_template("index.html")
+
+
+@app.route("/api/premieres")
+def api_premieres():
+    """Steam’dagi yangi va yaqinda chiqqan premyera o‘yinlardan 6 tasini qaytaradi."""
+    premieres = []
+    seen = set()
+    try:
+        data = fetch_json("https://store.steampowered.com/api/featuredcategories/?l=english&cc=US", timeout=5)
+        for cat_key in ("new_releases", "coming_soon", "top_sellers"):
+            items = data.get(cat_key, {}).get("items", [])
+            for it in items:
+                aid = it.get("id")
+                name = (it.get("name") or "").strip()
+                if not aid or not name or not is_likely_game_title(name):
+                    continue
+                if name.lower() in seen:
+                    continue
+                seen.add(name.lower())
+                badge = "TEZ KUNDA" if cat_key == "coming_soon" else "PREMYERA"
+                premieres.append({
+                    "id": slugify(name) or f"steam-{aid}",
+                    "steam_app_id": aid,
+                    "title": name,
+                    "badge": badge,
+                    "subtitle": "Steam’da yangi premyera",
+                    "cover": f"https://cdn.cloudflare.steamstatic.com/steam/apps/{aid}/header.jpg"
+                })
+                if len(premieres) >= 6:
+                    break
+            if len(premieres) >= 6:
+                break
+    except Exception:
+        pass
+
+    if len(premieres) < 5:
+        for fb in FALLBACK_PREMIERES:
+            if fb["title"].lower() not in seen:
+                premieres.append({
+                    "id": slugify(fb["title"]),
+                    "steam_app_id": fb["steam_app_id"],
+                    "title": fb["title"],
+                    "badge": fb["badge"],
+                    "subtitle": fb["subtitle"],
+                    "cover": fb["cover"]
+                })
+                seen.add(fb["title"].lower())
+            if len(premieres) >= 6:
+                break
+
+    return jsonify(premieres[:6])
 
 
 @app.route("/api/games")
@@ -501,7 +541,7 @@ def api_game_details():
         "title": title,
         "description": f"{title} — o'yin haqida ma'lumot va yuklab olish sahifalari.",
         "release_date": "—",
-        "size": KNOWN_SIZE_MAP.get(title.lower(), "Ma'lumot topilmadi"),
+        "size": KNOWN_SIZE_MAP.get(title.lower(), "Hali e'lon qilinmagan"),
         "rating": KNOWN_RATING_MAP.get(title.lower(), "—"),
         "cover": f"https://cdn.cloudflare.steamstatic.com/steam/apps/{app_id}/header.jpg" if app_id.isdigit() else "",
         "screenshots": [],
@@ -617,7 +657,7 @@ def api_search():
             "title": q,
             "description": f"{q} — o'yin haqida ma'lumot va yuklab olish sahifalari.",
             "release_date": "—",
-            "size": "Ma'lumot topilmadi",
+            "size": "Hali e'lon qilinmagan",
             "rating": "—",
             "cover": "",
             "screenshots": [],
