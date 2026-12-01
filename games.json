@@ -9,120 +9,346 @@
     "is_popular": true,
     "is_new": false,
     "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/550/header.jpg",
-    "screenshots": [
-      "https://cdn.cloudflare.steamstatic.com/steam/apps/550/ss_42362a6483e0e5d7f7c9b64479221d6d4808f65d.600x338.jpg",
-      "https://cdn.cloudflare.steamstatic.com/steam/apps/550/ss_89551e43d51485b023b8d9a396f7b92c709f3469.600x338.jpg",
-      "https://cdn.cloudflare.steamstatic.com/steam/apps/550/ss_4a6cb7515a8b099015f4e4596f8f47451b1b6d1e.600x338.jpg",
-      "https://cdn.cloudflare.steamstatic.com/steam/apps/550/ss_420e61f61b48a10f9d5a87e457792b2855f80f5a.600x338.jpg"
-    ],
+    "screenshots": [],
     "tags": ["multiplayer", "co-op", "3d", "gun", "horror", "action"],
-    "min_specs": {
-      "cpu": "Pentium 4 3.0GHz",
-      "gpu": "128 MB Video Card (Shader Model 2.0)",
-      "ram": "2 GB"
-    },
-    "max_specs": {
-      "cpu": "Intel Core 2 Duo 2.4GHz",
-      "gpu": "NVIDIA 7600 / ATI X1600",
-      "ram": "4 GB"
-    },
-    "links": [
-      {
-        "label": "Steam",
-        "url": "https://store.steampowered.com/app/550/Left_4_Dead_2/"
-      },
-      {
-        "label": "FitGirl Repacks",
-        "url": "https://fitgirl-repacks.site/left-4-dead-2/"
-      },
-      {
-        "label": "byXatab",
-        "url": "https://byxatab.com/games/torrent_igry/action/left-4-dead-2/"
-      }
-    ]
+    "min_specs": { "cpu": "Pentium 4 3.0GHz", "gpu": "128 MB Video Card", "ram": "2 GB" },
+    "max_specs": { "cpu": "Intel Core 2 Duo 2.4GHz", "gpu": "NVIDIA 7600 / ATI X1600", "ram": "4 GB" },
+    "links": []
   },
   {
     "id": "gta-v",
     "title": "Grand Theft Auto V",
-    "description": "Los Santos shahridagi ochiq dunyo aksion-sarguzasht o'yini: yolg'iz hikoya rejimi va onlayn ko'p o'yinchi imkoniyatlari.",
+    "description": "Los Santos shahridagi ochiq dunyo aksion-sarguzasht o'yini.",
     "release_date": "2015-04-14",
     "size": "112 GB",
     "rating": "9.6",
     "is_popular": true,
     "is_new": false,
     "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg",
-    "screenshots": [
-      "https://cdn.cloudflare.steamstatic.com/steam/apps/271590/ss_1e956795f2e8f7b8e1be9e7c3672f22c2c6c5d0b.600x338.jpg",
-      "https://cdn.cloudflare.steamstatic.com/steam/apps/271590/ss_890306389098d83f5b15d664f69a87039773f33f.600x338.jpg",
-      "https://cdn.cloudflare.steamstatic.com/steam/apps/271590/ss_45224c8d1286796d3c59607113b838f9f8e8c812.600x338.jpg",
-      "https://cdn.cloudflare.steamstatic.com/steam/apps/271590/ss_a730262b4d90c33059462a648604f09f83420e4d.600x338.jpg"
-    ],
+    "screenshots": [],
     "tags": ["story", "multiplayer", "solo", "gun", "3d", "open-world", "action"],
-    "min_specs": {
-      "cpu": "Intel Core i5-3470 / AMD X8 FX-8350",
-      "gpu": "NVIDIA GTX 660 2GB / AMD HD 7870 2GB",
-      "ram": "8 GB"
-    },
-    "max_specs": {
-      "cpu": "Intel Core i7-4770K / AMD FX-9590",
-      "gpu": "NVIDIA GTX 1060 6GB / AMD RX 480 4GB",
-      "ram": "16 GB"
-    },
-    "links": [
-      {
-        "label": "Steam",
-        "url": "https://store.steampowered.com/app/271590/Grand_Theft_Auto_V/"
-      },
-      {
-        "label": "FitGirl Repacks",
-        "url": "https://fitgirl-repacks.site/grand-theft-auto-v/"
-      },
-      {
-        "label": "byXatab",
-        "url": "https://byxatab.com/games/torrent_igry/action/grand-theft-auto-v/"
-      }
-    ]
+    "min_specs": { "cpu": "Intel Core i5-3470", "gpu": "NVIDIA GTX 660 2GB", "ram": "8 GB" },
+    "max_specs": { "cpu": "Intel Core i7-4770K", "gpu": "NVIDIA GTX 1060 6GB", "ram": "16 GB" },
+    "links": []
   },
   {
     "id": "the-forest",
     "title": "The Forest",
-    "description": "Sirli orolda omon qolish, baza qurish va hamkorlikda (co-op) sarguzasht o'yini.",
+    "description": "Sirli orolda omon qolish, baza qurish va co-op sarguzasht o'yini.",
     "release_date": "2018-04-30",
     "size": "5.4 GB",
     "rating": "9.1",
     "is_popular": true,
     "is_new": false,
     "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/242760/header.jpg",
-    "screenshots": [
-      "https://cdn.cloudflare.steamstatic.com/steam/apps/242760/ss_45224c8d1286796d3c59607113b838f9f8e8c812.600x338.jpg",
-      "https://cdn.cloudflare.steamstatic.com/steam/apps/242760/ss_890306389098d83f5b15d664f69a87039773f33f.600x338.jpg",
-      "https://cdn.cloudflare.steamstatic.com/steam/apps/242760/ss_1e956795f2e8f7b8e1be9e7c3672f22c2c6c5d0b.600x338.jpg",
-      "https://cdn.cloudflare.steamstatic.com/steam/apps/242760/ss_a730262b4d90c33059462a648604f09f83420e4d.600x338.jpg"
-    ],
+    "screenshots": [],
     "tags": ["survival", "multiplayer", "co-op", "3d", "horror", "story", "open-world"],
-    "min_specs": {
-      "cpu": "Intel Core i3-9100F / AMD Ryzen 3 1200",
-      "gpu": "NVIDIA GTX 560 / AMD RX 550",
-      "ram": "4 GB"
-    },
-    "max_specs": {
-      "cpu": "Intel Core i5-10400F / AMD Ryzen 5 3600",
-      "gpu": "NVIDIA GTX 1060 / AMD RX 580",
-      "ram": "8 GB"
-    },
-    "links": [
-      {
-        "label": "Steam",
-        "url": "https://store.steampowered.com/app/242760/The_Forest/"
-      },
-      {
-        "label": "FitGirl Repacks",
-        "url": "https://fitgirl-repacks.site/the-forest/"
-      },
-      {
-        "label": "byXatab",
-        "url": "https://byxatab.com/games/torrent_igry/action/the-forest/"
-      }
-    ]
+    "min_specs": { "cpu": "Intel Core i3-9100F", "gpu": "NVIDIA GTX 560", "ram": "4 GB" },
+    "max_specs": { "cpu": "Intel Core i5-10400F", "gpu": "NVIDIA GTX 1060", "ram": "8 GB" },
+    "links": []
+  },
+  {
+    "id": "counter-strike-2",
+    "title": "Counter-Strike 2",
+    "description": "Jamoaviy taktik otishma (FPS) o'yini.",
+    "release_date": "2023-09-27",
+    "size": "85.0 GB",
+    "rating": "8.8",
+    "is_popular": true,
+    "is_new": true,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg",
+    "screenshots": [],
+    "tags": ["multiplayer", "gun", "3d", "action"],
+    "min_specs": { "cpu": "Intel Core i5-750", "gpu": "GTX 1060 / RX 580", "ram": "8 GB" },
+    "max_specs": { "cpu": "Intel Core i5-12400F", "gpu": "NVIDIA RTX 2060", "ram": "16 GB" },
+    "links": []
+  },
+  {
+    "id": "cyberpunk-2077",
+    "title": "Cyberpunk 2077",
+    "description": "Night City shahrida kechuvchi 3D RPG va aksion o'yini.",
+    "release_date": "2020-12-10",
+    "size": "68.2 GB",
+    "rating": "9.3",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg",
+    "screenshots": [],
+    "tags": ["story", "solo", "gun", "3d", "rpg", "open-world", "action"],
+    "min_specs": { "cpu": "Intel Core i7-6700", "gpu": "NVIDIA GTX 1060 6GB", "ram": "12 GB" },
+    "max_specs": { "cpu": "Intel Core i7-12700", "gpu": "NVIDIA RTX 2060 Super", "ram": "16 GB" },
+    "links": []
+  },
+  {
+    "id": "witcher-3",
+    "title": "The Witcher 3: Wild Hunt",
+    "description": "Keng fantaziya olamida kechuvchi afsonaviy RPG.",
+    "release_date": "2015-05-19",
+    "size": "48.5 GB",
+    "rating": "9.7",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/292030/header.jpg",
+    "screenshots": [],
+    "tags": ["story", "solo", "3d", "rpg", "open-world", "action"],
+    "min_specs": { "cpu": "Intel Core i5-2500K", "gpu": "NVIDIA GTX 660", "ram": "6 GB" },
+    "max_specs": { "cpu": "Intel Core i7-3770", "gpu": "NVIDIA GTX 770", "ram": "8 GB" },
+    "links": []
+  },
+  {
+    "id": "red-dead-redemption-2",
+    "title": "Red Dead Redemption 2",
+    "description": "Yovvoyi G'arbda kechuvchi batafsil ochiq dunyo va chuqur hikoya.",
+    "release_date": "2019-11-05",
+    "size": "120.0 GB",
+    "rating": "9.8",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg",
+    "screenshots": [],
+    "tags": ["story", "solo", "gun", "3d", "open-world", "action"],
+    "min_specs": { "cpu": "Intel Core i5-2500K", "gpu": "NVIDIA GTX 770 2GB", "ram": "8 GB" },
+    "max_specs": { "cpu": "Intel Core i7-4770K", "gpu": "NVIDIA GTX 1060 6GB", "ram": "12 GB" },
+    "links": []
+  },
+  {
+    "id": "god-of-war-2018",
+    "title": "God of War",
+    "description": "Skandinaviya mifologiyasiga asoslangan Kratos va Atreus sarguzashti.",
+    "release_date": "2022-01-14",
+    "size": "70.0 GB",
+    "rating": "9.7",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1593500/header.jpg",
+    "screenshots": [],
+    "tags": ["story", "solo", "3d", "action", "rpg"],
+    "min_specs": { "cpu": "Intel Core i5-2500K", "gpu": "NVIDIA GTX 960 4GB", "ram": "8 GB" },
+    "max_specs": { "cpu": "Intel Core i5-6600K", "gpu": "NVIDIA GTX 1060 6GB", "ram": "8 GB" },
+    "links": []
+  },
+  {
+    "id": "far-cry-3",
+    "title": "Far Cry 3",
+    "description": "Tropik orolda omon qolish va ochiq dunyo otishma sarguzashti.",
+    "release_date": "2012-11-29",
+    "size": "15.0 GB",
+    "rating": "9.2",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/220240/header.jpg",
+    "screenshots": [],
+    "tags": ["story", "co-op", "gun", "3d", "open-world", "action"],
+    "min_specs": { "cpu": "Intel Core2 Duo E6700", "gpu": "512MB DirectX 9c", "ram": "4 GB" },
+    "max_specs": { "cpu": "Intel Core i3-530", "gpu": "1024MB DirectX 11", "ram": "6 GB" },
+    "links": []
+  },
+  {
+    "id": "dying-light",
+    "title": "Dying Light",
+    "description": "Parkur, zombilar va omon qolishga boy ochiq dunyo horror o'yini.",
+    "release_date": "2015-01-27",
+    "size": "40.0 GB",
+    "rating": "9.1",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/239140/header.jpg",
+    "screenshots": [],
+    "tags": ["survival", "co-op", "multiplayer", "3d", "horror", "open-world", "action"],
+    "min_specs": { "cpu": "Intel Core i5-2500", "gpu": "NVIDIA GTX 560", "ram": "4 GB" },
+    "max_specs": { "cpu": "Intel Core i5-4670K", "gpu": "NVIDIA GTX 780", "ram": "8 GB" },
+    "links": []
+  },
+  {
+    "id": "metro-exodus",
+    "title": "Metro Exodus",
+    "description": "Post-apokaliptik Rossiya bo'ylab poyezdda kechuvchi atmosfera va hikoya.",
+    "release_date": "2019-02-15",
+    "size": "59.0 GB",
+    "rating": "9.0",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/412020/header.jpg",
+    "screenshots": [],
+    "tags": ["story", "solo", "gun", "3d", "survival", "horror", "action"],
+    "min_specs": { "cpu": "Intel Core i5-4440", "gpu": "GTX 670 / GTX 1050", "ram": "8 GB" },
+    "max_specs": { "cpu": "Intel Core i7-4770K", "gpu": "GTX 1070 / RTX 2060", "ram": "8 GB" },
+    "links": []
+  },
+  {
+    "id": "rust",
+    "title": "Rust",
+    "description": "Qattiq sharoitda omon qolish, baza qurish va ko'p o'yinchili raqobat.",
+    "release_date": "2018-02-08",
+    "size": "25.0 GB",
+    "rating": "8.9",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/252490/header.jpg",
+    "screenshots": [],
+    "tags": ["survival", "multiplayer", "gun", "3d", "open-world", "action"],
+    "min_specs": { "cpu": "Intel Core i7-3770", "gpu": "GTX 670 2GB", "ram": "10 GB" },
+    "max_specs": { "cpu": "Intel Core i7-4790K", "gpu": "GTX 980", "ram": "16 GB" },
+    "links": []
+  },
+  {
+    "id": "elden-ring",
+    "title": "ELDEN RING",
+    "description": "Keng dark-fantasy dunyoda kechuvchi murakkab va qiziqarli RPG.",
+    "release_date": "2022-02-25",
+    "size": "60.0 GB",
+    "rating": "9.6",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg",
+    "screenshots": [],
+    "tags": ["story", "co-op", "multiplayer", "3d", "rpg", "open-world", "action"],
+    "min_specs": { "cpu": "INTEL CORE I5-8400", "gpu": "NVIDIA GTX 1060 3GB", "ram": "12 GB" },
+    "max_specs": { "cpu": "INTEL CORE I7-8700K", "gpu": "NVIDIA GTX 1070 8GB", "ram": "16 GB" },
+    "links": []
+  },
+  {
+    "id": "resident-evil-4",
+    "title": "Resident Evil 4",
+    "description": "Klassik survival-horror o'yinining zamonaviy va keskin talqini.",
+    "release_date": "2023-03-24",
+    "size": "67.0 GB",
+    "rating": "9.5",
+    "is_popular": true,
+    "is_new": true,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2050650/header.jpg",
+    "screenshots": [],
+    "tags": ["story", "solo", "gun", "3d", "survival", "horror", "action"],
+    "min_specs": { "cpu": "AMD Ryzen 3 1200 / i5-7500", "gpu": "AMD RX 560 / GTX 1050 Ti", "ram": "8 GB" },
+    "max_specs": { "cpu": "AMD Ryzen 5 3600 / i7-8700", "gpu": "AMD RX 5700 / GTX 1070", "ram": "16 GB" },
+    "links": []
+  },
+  {
+    "id": "phasmophobia",
+    "title": "Phasmophobia",
+    "description": "4 o'yinchili psixologik co-op horror: arvohlar va g'ayritabiiy hodisalar.",
+    "release_date": "2020-09-18",
+    "size": "21.0 GB",
+    "rating": "9.0",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/739630/header.jpg",
+    "screenshots": [],
+    "tags": ["co-op", "multiplayer", "3d", "horror"],
+    "min_specs": { "cpu": "Intel Core i5-4590", "gpu": "NVIDIA GTX 970", "ram": "8 GB" },
+    "max_specs": { "cpu": "Intel Core i5-10600", "gpu": "NVIDIA RTX 2060", "ram": "16 GB" },
+    "links": []
+  },
+  {
+    "id": "lethal-company",
+    "title": "Lethal Company",
+    "description": "Tashlandiq sanoat obyektlarida co-op omon qolish va horror sarguzashti.",
+    "release_date": "2023-10-23",
+    "size": "1.0 GB",
+    "rating": "9.2",
+    "is_popular": true,
+    "is_new": true,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1966720/header.jpg",
+    "screenshots": [],
+    "tags": ["co-op", "multiplayer", "3d", "horror", "survival"],
+    "min_specs": { "cpu": "Intel Core i5-7400", "gpu": "NVIDIA GTX 1050", "ram": "4 GB" },
+    "max_specs": { "cpu": "Intel Core i5-8600", "gpu": "NVIDIA GTX 1660", "ram": "8 GB" },
+    "links": []
+  },
+  {
+    "id": "terraria",
+    "title": "Terraria",
+    "description": "2D omon qolish, qazilma boyliklar va boss janglariga boy o'yin.",
+    "release_date": "2011-05-16",
+    "size": "450 MB",
+    "rating": "9.2",
+    "is_popular": false,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/105600/header.jpg",
+    "screenshots": [],
+    "tags": ["2d", "survival", "multiplayer", "co-op", "action", "rpg"],
+    "min_specs": { "cpu": "Dual Core 2.0 GHz", "gpu": "128 MB DirectX 9.1", "ram": "2.5 GB" },
+    "max_specs": { "cpu": "Quad Core 3.0 GHz", "gpu": "256 MB DirectX 9.1", "ram": "4 GB" },
+    "links": []
+  },
+  {
+    "id": "skyrim",
+    "title": "The Elder Scrolls V: Skyrim Special Edition",
+    "description": "Ajdaholar va sehrga to'la keng ochiq dunyo RPG o'yini.",
+    "release_date": "2016-10-28",
+    "size": "12.0 GB",
+    "rating": "9.5",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/489830/header.jpg",
+    "screenshots": [],
+    "tags": ["story", "solo", "3d", "rpg", "open-world", "action"],
+    "min_specs": { "cpu": "Intel i5-750 / AMD Phenom II X4", "gpu": "NVIDIA GTX 470 1GB", "ram": "8 GB" },
+    "max_specs": { "cpu": "Intel i5-2400 / AMD FX-8320", "gpu": "NVIDIA GTX 780 3GB", "ram": "8 GB" },
+    "links": []
+  },
+  {
+    "id": "outlast",
+    "title": "Outlast",
+    "description": "Tashlandiq kasalxonada kamera bilan omon qolish horror o'yini.",
+    "release_date": "2013-09-04",
+    "size": "5.0 GB",
+    "rating": "8.9",
+    "is_popular": false,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/238320/header.jpg",
+    "screenshots": [],
+    "tags": ["story", "solo", "3d", "horror", "survival"],
+    "min_specs": { "cpu": "2.2 GHz Dual Core", "gpu": "512MB NVIDIA GTX 260", "ram": "2 GB" },
+    "max_specs": { "cpu": "2.8 GHz Quad Core", "gpu": "1GB NVIDIA GTX 460", "ram": "3 GB" },
+    "links": []
+  },
+  {
+    "id": "subnautica",
+    "title": "Subnautica",
+    "description": "Begona okean tubida omon qolish, suvosti bazasi qurish va kashfiyot.",
+    "release_date": "2018-01-23",
+    "size": "20.0 GB",
+    "rating": "9.4",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/264710/header.jpg",
+    "screenshots": [],
+    "tags": ["survival", "solo", "3d", "horror", "open-world", "story"],
+    "min_specs": { "cpu": "Intel Haswell 2 cores / 4 threads", "gpu": "Intel HD 4600 / GTX 550 Ti", "ram": "4 GB" },
+    "max_specs": { "cpu": "Intel Haswell 4 cores", "gpu": "NVIDIA GTX 1060 6GB", "ram": "8 GB" },
+    "links": []
+  },
+  {
+    "id": "days-gone",
+    "title": "Days Gone",
+    "description": "Mototsikl, omon qolish va katta to'dalarga qarshi ochiq dunyo aksioni.",
+    "release_date": "2021-05-18",
+    "size": "70.0 GB",
+    "rating": "9.1",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1259420/header.jpg",
+    "screenshots": [],
+    "tags": ["story", "solo", "gun", "3d", "open-world", "survival", "action"],
+    "min_specs": { "cpu": "Intel Core i5-2500K", "gpu": "NVIDIA GTX 780 3GB", "ram": "8 GB" },
+    "max_specs": { "cpu": "Intel Core i7-4770K", "gpu": "NVIDIA GTX 1060 6GB", "ram": "16 GB" },
+    "links": []
+  },
+  {
+    "id": "ready-or-not",
+    "title": "Ready or Not",
+    "description": "Maxsus bo'linma (SWAT) taktik otishma va co-op missiyalari.",
+    "release_date": "2023-12-13",
+    "size": "60.0 GB",
+    "rating": "9.2",
+    "is_popular": true,
+    "is_new": true,
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1144200/header.jpg",
+    "screenshots": [],
+    "tags": ["co-op", "multiplayer", "gun", "3d", "action"],
+    "min_specs": { "cpu": "Intel Core i5-9600K / Ryzen 5 2600", "gpu": "NVIDIA GTX 1060 6GB", "ram": "8 GB" },
+    "max_specs": { "cpu": "Intel Core i7-11700K / Ryzen 7 5800X", "gpu": "NVIDIA RTX 3080", "ram": "16 GB" },
+    "links": []
   }
 ]
