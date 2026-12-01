@@ -1,582 +1,745 @@
-import base64
-import json
-import os
-import re
-import urllib.parse
-import urllib.request
-from flask import Flask, jsonify, render_template, request
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameVault — O‘yinlar Katalogi</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --border: #2a303d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --blue: #3b82f6;
+      --green: #10b981;
+    }
 
-app = Flask(__name__)
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-CURATED_100_GAMES = [
-    (271590, "Grand Theft Auto V", ["story", "multiplayer", "gun", "3d", "open-world", "action"]),
-    (550, "Left 4 Dead 2", ["multiplayer", "co-op", "3d", "gun", "horror", "action"]),
-    (242760, "The Forest", ["survival", "multiplayer", "co-op", "3d", "horror", "story", "open-world"]),
-    (1326470, "Sons Of The Forest", ["survival", "multiplayer", "co-op", "3d", "horror", "open-world"]),
-    (730, "Counter-Strike 2", ["multiplayer", "gun", "3d", "action"]),
-    (1174180, "Red Dead Redemption 2", ["story", "multiplayer", "gun", "3d", "open-world", "action"]),
-    (1091500, "Cyberpunk 2077", ["story", "gun", "3d", "rpg", "open-world", "action"]),
-    (292030, "The Witcher 3: Wild Hunt", ["story", "3d", "rpg", "open-world", "action"]),
-    (1593500, "God of War", ["story", "3d", "action", "rpg"]),
-    (2322010, "God of War Ragnarök", ["story", "3d", "action", "rpg"]),
-    (1245620, "ELDEN RING", ["story", "co-op", "multiplayer", "3d", "rpg", "open-world", "action"]),
-    (252490, "Rust", ["survival", "multiplayer", "gun", "3d", "open-world", "action"]),
-    (239140, "Dying Light", ["survival", "co-op", "multiplayer", "3d", "horror", "open-world", "action"]),
-    (534380, "Dying Light 2 Stay Human", ["survival", "co-op", "3d", "horror", "open-world", "action"]),
-    (220240, "Far Cry 3", ["story", "co-op", "gun", "3d", "open-world", "action"]),
-    (298110, "Far Cry 4", ["story", "co-op", "gun", "3d", "open-world", "action"]),
-    (552520, "Far Cry 5", ["story", "co-op", "gun", "3d", "open-world", "action"]),
-    (2369390, "Far Cry 6", ["story", "co-op", "gun", "3d", "open-world", "action"]),
-    (412020, "Metro Exodus", ["story", "gun", "3d", "survival", "horror", "action"]),
-    (286690, "Metro 2033 Redux", ["story", "gun", "3d", "survival", "horror", "action"]),
-    (287390, "Metro: Last Light Redux", ["story", "gun", "3d", "survival", "horror", "action"]),
-    (2050650, "Resident Evil 4", ["story", "gun", "3d", "survival", "horror", "action"]),
-    (883710, "Resident Evil 2", ["story", "gun", "3d", "survival", "horror", "action"]),
-    (952060, "Resident Evil 3", ["story", "gun", "3d", "survival", "horror", "action"]),
-    (1196590, "Resident Evil Village", ["story", "gun", "3d", "survival", "horror", "action"]),
-    (418370, "Resident Evil 7 Biohazard", ["story", "gun", "3d", "survival", "horror"]),
-    (739630, "Phasmophobia", ["co-op", "multiplayer", "3d", "horror"]),
-    (1966720, "Lethal Company", ["co-op", "multiplayer", "3d", "horror", "survival"]),
-    (1144200, "Ready or Not", ["co-op", "multiplayer", "gun", "3d", "action"]),
-    (489830, "The Elder Scrolls V: Skyrim Special Edition", ["story", "3d", "rpg", "open-world", "action"]),
-    (238320, "Outlast", ["story", "3d", "horror", "survival"]),
-    (414700, "Outlast 2", ["story", "3d", "horror", "survival"]),
-    (1304930, "The Outlast Trials", ["co-op", "multiplayer", "3d", "horror", "survival"]),
-    (264710, "Subnautica", ["survival", "3d", "horror", "open-world", "story"]),
-    (848450, "Subnautica: Below Zero", ["survival", "3d", "open-world", "story"]),
-    (1259420, "Days Gone", ["story", "gun", "3d", "open-world", "survival", "action"]),
-    (105600, "Terraria", ["2d", "survival", "multiplayer", "co-op", "action", "rpg"]),
-    (1817070, "Marvel's Spider-Man Remastered", ["story", "3d", "open-world", "action"]),
-    (1817190, "Marvel's Spider-Man: Miles Morales", ["story", "3d", "open-world", "action"]),
-    (2215430, "Ghost of Tsushima DIRECTOR'S CUT", ["story", "multiplayer", "3d", "open-world", "action"]),
-    (1151640, "Horizon Zero Dawn Complete Edition", ["story", "3d", "rpg", "open-world", "action"]),
-    (2420110, "Horizon Forbidden West Complete Edition", ["story", "3d", "rpg", "open-world", "action"]),
-    (1888930, "The Last of Us Part I", ["story", "gun", "3d", "survival", "horror", "action"]),
-    (1659420, "UNCHARTED: Legacy of Thieves Collection", ["story", "gun", "3d", "action"]),
-    (2358720, "Black Myth: Wukong", ["story", "3d", "rpg", "action"]),
-    (1086940, "Baldur's Gate 3", ["story", "co-op", "multiplayer", "3d", "rpg"]),
-    (814380, "Sekiro: Shadows Die Twice", ["story", "3d", "action", "rpg"]),
-    (374320, "DARK SOULS III", ["story", "co-op", "multiplayer", "3d", "rpg", "action"]),
-    (570940, "DARK SOULS: REMASTERED", ["story", "co-op", "3d", "rpg", "action"]),
-    (1627720, "Lies of P", ["story", "3d", "rpg", "action"]),
-    (1551360, "Forza Horizon 5", ["multiplayer", "3d", "open-world", "action"]),
-    (1293830, "Forza Horizon 4", ["multiplayer", "3d", "open-world", "action"]),
-    (1222670, "The Sims 4", ["3d", "open-world"]),
-    (377160, "Fallout 4", ["story", "gun", "3d", "rpg", "open-world", "survival"]),
-    (22380, "Fallout: New Vegas", ["story", "gun", "3d", "rpg", "open-world"]),
-    (381210, "Dead by Daylight", ["multiplayer", "co-op", "3d", "horror", "survival"]),
-    (578080, "PUBG: BATTLEGROUNDS", ["multiplayer", "gun", "3d", "survival", "action"]),
-    (1172470, "Apex Legends", ["multiplayer", "gun", "3d", "action"]),
-    (1938090, "Call of Duty", ["multiplayer", "gun", "3d", "action"]),
-    (7940, "Call of Duty 4: Modern Warfare", ["story", "multiplayer", "gun", "3d", "action"]),
-    (10180, "Call of Duty: Modern Warfare 2", ["story", "multiplayer", "gun", "3d", "action"]),
-    (42680, "Call of Duty: Modern Warfare 3", ["story", "multiplayer", "gun", "3d", "action"]),
-    (202970, "Call of Duty: Black Ops II", ["story", "multiplayer", "gun", "3d", "action"]),
-    (311210, "Call of Duty: Black Ops III", ["story", "co-op", "multiplayer", "gun", "3d", "action"]),
-    (1238840, "Battlefield 1", ["story", "multiplayer", "gun", "3d", "action"]),
-    (1238810, "Battlefield V", ["story", "multiplayer", "gun", "3d", "action"]),
-    (1517290, "Battlefield 2042", ["multiplayer", "gun", "3d", "action"]),
-    (359550, "Tom Clancy's Rainbow Six Siege", ["multiplayer", "gun", "3d", "action"]),
-    (225540, "Just Cause 3", ["gun", "3d", "open-world", "action"]),
-    (517630, "Just Cause 4", ["gun", "3d", "open-world", "action"]),
-    (243470, "Watch_Dogs", ["story", "gun", "3d", "open-world", "action"]),
-    (447040, "Watch_Dogs 2", ["story", "co-op", "gun", "3d", "open-world", "action"]),
-    (2239550, "Watch Dogs: Legion", ["story", "co-op", "gun", "3d", "open-world", "action"]),
-    (812140, "Assassin's Creed Odyssey", ["story", "3d", "rpg", "open-world", "action"]),
-    (582160, "Assassin's Creed Origins", ["story", "3d", "rpg", "open-world", "action"]),
-    (2208920, "Assassin's Creed Valhalla", ["story", "3d", "rpg", "open-world", "action"]),
-    (242050, "Assassin's Creed IV Black Flag", ["story", "3d", "open-world", "action"]),
-    (203160, "Tomb Raider", ["story", "gun", "3d", "survival", "action"]),
-    (391220, "Rise of the Tomb Raider", ["story", "gun", "3d", "survival", "action"]),
-    (750920, "Shadow of the Tomb Raider", ["story", "gun", "3d", "survival", "action"]),
-    (1659040, "HITMAN World of Assassination", ["story", "gun", "3d", "action"]),
-    (204100, "Max Payne 3", ["story", "gun", "3d", "action"]),
-    (12210, "Grand Theft Auto IV: The Complete Edition", ["story", "gun", "3d", "open-world", "action"]),
-    (1547000, "Grand Theft Auto: San Andreas – The Definitive Edition", ["story", "gun", "3d", "open-world", "action"]),
-    (1030840, "Mafia: Definitive Edition", ["story", "gun", "3d", "open-world", "action"]),
-    (1030830, "Mafia II: Definitive Edition", ["story", "gun", "3d", "open-world", "action"]),
-    (234140, "Mad Max", ["story", "3d", "open-world", "survival", "action"]),
-    (241930, "Middle-earth: Shadow of Mordor", ["story", "3d", "rpg", "open-world", "action"]),
-    (356190, "Middle-earth: Shadow of War", ["story", "3d", "rpg", "open-world", "action"]),
-    (208650, "Batman: Arkham Knight", ["story", "3d", "open-world", "action"]),
-    (200260, "Batman: Arkham City - Game of the Year Edition", ["story", "3d", "open-world", "action"]),
-    (601150, "Devil May Cry 5", ["story", "3d", "action"]),
-    (782330, "DOOM Eternal", ["story", "gun", "3d", "action"]),
-    (379720, "DOOM", ["story", "gun", "3d", "action"]),
-    (612880, "Wolfenstein II: The New Colossus", ["story", "gun", "3d", "action"]),
-    (346110, "ARK: Survival Evolved", ["survival", "multiplayer", "co-op", "3d", "open-world"]),
-    (892970, "Valheim", ["survival", "multiplayer", "co-op", "3d", "open-world", "rpg"]),
-    (275850, "No Man's Sky", ["survival", "multiplayer", "co-op", "3d", "open-world"]),
-    (1623730, "Palworld", ["survival", "multiplayer", "co-op", "3d", "open-world", "rpg"]),
-    (548430, "Deep Rock Galactic", ["co-op", "multiplayer", "gun", "3d", "action"])
-]
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
 
-TAG_SEARCH_TERMS = {
-    "multiplayer": ["multiplayer", "online pvp", "mmo", "multiplayer action", "online co-op"],
-    "co-op": ["co-op", "cooperative", "online co-op", "local co-op", "multiplayer co-op"],
-    "3d": ["3d action", "3d adventure", "3d shooter", "3d platformer", "3d"],
-    "open-world": ["open world", "sandbox", "open world survival", "open world rpg", "exploration"],
-    "action": ["action", "shooter", "fps", "hack and slash", "action adventure"],
-    "story": ["story rich", "narrative", "adventure", "visual novel", "singleplayer"],
-    "survival": ["survival", "crafting", "survival horror", "open world survival", "base building"],
-    "horror": ["horror", "zombie", "psychological horror", "survival horror", "dark"],
-    "rpg": ["rpg", "action rpg", "jrpg", "party-based rpg", "fantasy rpg"]
-}
+    .container { max-width: 1120px; margin: 0 auto; padding: 18px 16px; }
 
-STEAM_DETAILS_CACHE = {}
-LINKS_CACHE = {}
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
 
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Accept-Language": "en-US,en;q=0.9,ru;q=0.8"
-}
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
+    .logo span { color: var(--accent); }
 
-def fetch_text(url, timeout=6):
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", errors="ignore")
+    .search-wrapper { position: relative; width: 100%; margin-bottom: 16px; }
+    .search-box { display: flex; gap: 8px; }
 
+    .search-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
 
-def fetch_json(url, timeout=5):
-    return json.loads(fetch_text(url, timeout=timeout))
+    .search-input:focus { border-color: var(--accent); }
 
+    .search-btn {
+      background: var(--accent);
+      color: #111;
+      border: none;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
 
-def slugify(text):
-    text = text.lower().strip()
-    text = re.sub(r"[^a-z0-9\s-]", "", text)
-    text = re.sub(r"[\s_-]+", "-", text)
-    return text.strip("-")
+    .search-btn:hover { background: var(--accent-hover); }
 
+    .suggestions-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+      z-index: 50;
+      overflow: hidden;
+      display: none;
+    }
 
-def slugify_underscore(text):
-    return slugify(text).replace("-", "_")
+    .suggestions-dropdown.open { display: block; }
 
+    .suggestion-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
 
-def clean_req_line(raw_html):
-    txt = re.sub(r"<[^>]+>", " ", raw_html or "")
-    txt = re.sub(r"&[a-z0-9#]+;", " ", txt, flags=re.I)
-    txt = re.sub(r"\s+", " ", txt).strip()
-    return txt
+    .suggestion-item:hover { background: var(--surface-2); }
 
+    .suggestion-thumb {
+      width: 34px;
+      aspect-ratio: 3 / 4;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--surface-2);
+    }
 
-def parse_steam_specs_pair(pc_req_block):
-    default_min = {"cpu": "Intel Core i3 / AMD Ryzen 3", "gpu": "NVIDIA GTX 750 Ti / AMD RX 550", "ram": "8 GB"}
-    default_rec = {"cpu": "Intel Core i5 / AMD Ryzen 5", "gpu": "NVIDIA GTX 1060 / AMD RX 580", "ram": "16 GB"}
-    if not isinstance(pc_req_block, dict):
-        return default_min, default_rec
+    .suggestion-title { font-size: 14px; font-weight: 600; color: var(--text); }
 
-    def extract_one(html_str, fallback):
-        clean = clean_req_line(html_str)
-        if not clean:
-            return fallback
-        cpu_m = re.search(
-            r"(?:Processor|CPU)\s*:?\s*([^.;\n]+?)(?=\s*(?:Memory|RAM|Graphics|Video Card|GPU|DirectX|Storage|Hard Drive|$))",
-            clean, flags=re.I
-        )
-        gpu_m = re.search(
-            r"(?:Graphics|Video Card|GPU)\s*:?\s*([^.;\n]+?)(?=\s*(?:DirectX|Network|Storage|Hard Drive|Sound Card|Additional Notes|$))",
-            clean, flags=re.I
-        )
-        ram_m = re.search(
-            r"(?:Memory|RAM)\s*:?\s*([^.;\n]+?)(?=\s*(?:Graphics|Video Card|GPU|DirectX|Storage|Hard Drive|$))",
-            clean, flags=re.I
-        )
-        return {
-            "cpu": cpu_m.group(1).strip() if cpu_m else fallback["cpu"],
-            "gpu": gpu_m.group(1).strip() if gpu_m else fallback["gpu"],
-            "ram": ram_m.group(1).strip() if ram_m else fallback["ram"]
+    .filter-section { margin-bottom: 20px; }
+    .filter-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .tag-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tag-btn:hover { border-color: var(--accent); color: var(--text); }
+    .tag-btn.active { background: var(--accent); border-color: var(--accent); color: #111827; }
+
+    .filter-reset-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reset-filter-btn {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--accent-hover);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reset-filter-btn:hover { background: var(--accent); color: #111; }
+    .active-filter-label { font-size: 12px; color: var(--muted); }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 { font-size: 17px; font-weight: 700; }
+    .count-badge { font-size: 13px; color: var(--muted); }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .games-grid.dragging { cursor: grabbing; }
+
+    .game-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      transition: transform 0.16s, border-color 0.16s, background 0.16s;
+    }
+
+    .game-card:hover {
+      border-color: var(--accent);
+      background: var(--surface-2);
+      transform: translateY(-1px);
+    }
+
+    .game-thumb-wrap {
+      width: 64px;
+      aspect-ratio: 3 / 4;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--surface-2);
+    }
+
+    .game-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .game-card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .game-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .game-card-meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+    .game-rating { color: var(--accent); font-weight: 700; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      position: relative;
+    }
+
+    .modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 5;
+    }
+
+    .modal-cover {
+      width: 100%;
+      max-height: 270px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .screenshots-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .screenshot-item {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .screenshot-item:hover { border-color: var(--accent); }
+
+    .modal-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .modal-desc { font-size: 14px; color: #cbd5e1; margin-bottom: 16px; }
+
+    .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 540px) { .specs-grid { grid-template-columns: 1fr; } }
+
+    .spec-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .spec-card h4 { color: var(--accent); margin-bottom: 6px; font-size: 13px; }
+    .links-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .download-links { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .dl-btn {
+      flex: 1;
+      min-width: 150px;
+      text-align: center;
+      text-decoration: none;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 11px 14px;
+      border-radius: 10px;
+    }
+
+    .dl-btn.fitgirl { background: #8b5cf6; }
+    .dl-btn.xatab { background: var(--green); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">🎮 Game<span>Vault</span></div>
+    </header>
+
+    <div class="search-wrapper" id="searchWrapper">
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Istalgan o'yin nomini yozing (masalan: Far Cry 3, Dying Light...)"
+          autocomplete="off"
+        />
+        <button id="searchBtn" class="search-btn">Qidirish</button>
+      </div>
+      <div id="suggestionsDropdown" class="suggestions-dropdown"></div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-tags" id="filterTags">
+        <button class="tag-btn active" data-tag="all">Barchasi</button>
+        <button class="tag-btn" data-tag="multiplayer">Multiplayer</button>
+        <button class="tag-btn" data-tag="co-op">Co-op</button>
+        <button class="tag-btn" data-tag="3d">3D</button>
+        <button class="tag-btn" data-tag="open-world">Ochiq dunyo</button>
+        <button class="tag-btn" data-tag="action">Aksion</button>
+        <button class="tag-btn" data-tag="story">Hikoyali</button>
+        <button class="tag-btn" data-tag="survival">Survival</button>
+        <button class="tag-btn" data-tag="horror">Horror</button>
+        <button class="tag-btn" data-tag="rpg">RPG</button>
+      </div>
+      <div class="filter-reset-row">
+        <button id="resetFiltersBtn" class="reset-filter-btn" type="button">↻ Yangilash</button>
+        <span id="activeFilterText" class="active-filter-label">Filtr: Barchasi</span>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2 id="sectionTitle">Barcha o'yinlar</h2>
+      <span id="gamesCount" class="count-badge">0 ta</span>
+    </div>
+    <div id="gamesGrid" class="games-grid"></div>
+  </div>
+
+  <div id="gameModal" class="modal-backdrop">
+    <div class="modal-box" id="modalContent"></div>
+  </div>
+
+  <script>
+    let allGames = [];
+    let currentDisplayedGames = [];
+    const selectedTags = new Set();
+    let suggestTimer = null;
+    let isDragging = false;
+    let movedDuringDrag = false;
+
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const suggestionsDropdown = document.getElementById('suggestionsDropdown');
+    const filterTagsContainer = document.getElementById('filterTags');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+    const activeFilterText = document.getElementById('activeFilterText');
+    const sectionTitle = document.getElementById('sectionTitle');
+    const gamesCount = document.getElementById('gamesCount');
+    const gamesGrid = document.getElementById('gamesGrid');
+    const gameModal = document.getElementById('gameModal');
+    const modalContent = document.getElementById('modalContent');
+
+    async function init() {
+      try {
+        const res = await fetch('/api/games');
+        allGames = await res.json();
+        applyFilters();
+      } catch (e) {
+        gamesGrid.innerHTML = '<p style="color:#94a3b8;">O‘yinlarni yuklashda xatolik yuz berdi.</p>';
+      }
+    }
+
+    function updateFilterButtonsUI() {
+      const buttons = filterTagsContainer.querySelectorAll('.tag-btn');
+      buttons.forEach(btn => {
+        const tag = btn.dataset.tag;
+        if (tag === 'all') {
+          btn.classList.toggle('active', selectedTags.size === 0);
+        } else {
+          btn.classList.toggle('active', selectedTags.has(tag));
         }
+      });
 
-    return extract_one(pc_req_block.get("minimum"), default_min), extract_one(pc_req_block.get("recommended"), default_rec)
-
-
-def decode_bing_url(raw_link):
-    if "bing.com/ck/a" in raw_link:
-        parsed = urllib.parse.urlparse(raw_link)
-        qs = urllib.parse.parse_qs(parsed.query)
-        u_vals = qs.get("u", [])
-        if u_vals:
-            val = u_vals[0]
-            if val.startswith("a1"):
-                b64 = val[2:]
-                b64 += "=" * ((4 - len(b64) % 4) % 4)
-                try:
-                    return base64.urlsafe_b64decode(b64).decode("utf-8", errors="ignore")
-                except Exception:
-                    pass
-    return raw_link
-
-
-def search_web_for_domain(domain_filter, title):
-    query = urllib.parse.quote(f'site:{domain_filter} "{title}"')
-    found_urls = []
-
-    try:
-        rss_url = f"https://www.bing.com/search?q={query}&format=rss"
-        xml = fetch_text(rss_url, timeout=5)
-        for raw_link in re.findall(r"<link>([^<]+)</link>", xml):
-            clean = decode_bing_url(raw_link.strip())
-            if domain_filter in clean:
-                found_urls.append(clean)
-    except Exception:
-        pass
-
-    if not found_urls:
-        try:
-            ddg_url = f"https://html.duckduckgo.com/html/?q={query}"
-            html = fetch_text(ddg_url, timeout=5)
-            for enc_u in re.findall(r"uddg=([^&\"']+)", html):
-                decoded = urllib.parse.unquote(enc_u)
-                if domain_filter in decoded:
-                    found_urls.append(decoded)
-        except Exception:
-            pass
-
-    return found_urls
-
-
-def find_byxatab_direct_url(title):
-    urls = search_web_for_domain("byxatab.com/games/torrent_igry", title)
-    for u in urls:
-        if re.search(r"/games/torrent_igry/[^/]+/[^/]+/[\d-]+", u):
-            return u
-
-    encoded = urllib.parse.quote(title)
-    search_url = f"https://byxatab.com/index.php?do=search&subaction=search&story={encoded}"
-    try:
-        html = fetch_text(search_url, timeout=5)
-        rel_matches = re.findall(r'href="((?:https?://byxatab\.com)?/games/torrent_igry/[^"]+/[\d-]+)"', html)
-        if rel_matches:
-            first = rel_matches[0]
-            return first if first.startswith("http") else f"https://byxatab.com{first}"
-    except Exception:
-        pass
-
-    q_lucky = urllib.parse.quote(f"site:byxatab.com/games/torrent_igry {title}")
-    return f"https://www.google.com/search?btnI=1&q={q_lucky}"
-
-
-def find_fitgirl_direct_url(title):
-    slug = slugify(title)
-    urls = search_web_for_domain("fitgirl-repacks.site", title)
-    for u in urls:
-        clean = u.strip()
-        if (
-            clean not in ("https://fitgirl-repacks.site", "https://fitgirl-repacks.site/")
-            and "/tag/" not in clean
-            and "/category/" not in clean
-            and "/page/" not in clean
-            and "?s=" not in clean
-        ):
-            return clean
-
-    return f"https://fitgirl-repacks.site/{slug}/" if slug else "https://fitgirl-repacks.site/"
-
-
-def search_steam_items(query, limit=25):
-    encoded = urllib.parse.quote(query)
-    url = f"https://store.steampowered.com/api/storesearch/?term={encoded}&l=english&cc=US"
-    try:
-        data = fetch_json(url, timeout=5)
-        return data.get("items", [])[:limit]
-    except Exception:
-        return []
-
-
-def fetch_steam_app_details(app_id):
-    if app_id in STEAM_DETAILS_CACHE:
-        return STEAM_DETAILS_CACHE[app_id]
-    url = f"https://store.steampowered.com/api/appdetails?appids={app_id}&l=english"
-    try:
-        data = fetch_json(url, timeout=6)
-        app_block = data.get(str(app_id), {})
-        if app_block.get("success"):
-            STEAM_DETAILS_CACHE[app_id] = app_block.get("data")
-            return STEAM_DETAILS_CACHE[app_id]
-    except Exception:
-        pass
-    STEAM_DETAILS_CACHE[app_id] = None
-    return None
-
-
-def resolve_all_links(title, steam_app_id=None):
-    cache_key = f"{title.lower()}::{steam_app_id}"
-    if cache_key in LINKS_CACHE:
-        return LINKS_CACHE[cache_key]
-
-    slug_under = slugify_underscore(title)
-    if steam_app_id:
-        steam_url = f"https://store.steampowered.com/app/{steam_app_id}/{slug_under}/"
-    else:
-        steam_url = f"https://store.steampowered.com/search/?term={urllib.parse.quote(title)}"
-
-    fitgirl_url = find_fitgirl_direct_url(title)
-    byxatab_url = find_byxatab_direct_url(title)
-
-    links = [
-        {"label": "Steam", "url": steam_url},
-        {"label": "FitGirl Repacks", "url": fitgirl_url},
-        {"label": "byXatab", "url": byxatab_url}
-    ]
-    LINKS_CACHE[cache_key] = links
-    return links
-
-
-def build_hundred_catalog():
-    catalog = []
-    seen = set()
-    for app_id, title, tags in CURATED_100_GAMES[:100]:
-        key = title.lower()
-        if key in seen:
-            continue
-        seen.add(key)
-        catalog.append({
-            "id": slugify(title) or f"steam-{app_id}",
-            "steam_app_id": app_id,
-            "title": title,
-            "description": f"{title} — o'yin haqida ma'lumot, kadrlar va yuklab olish sahifalari.",
-            "release_date": "—",
-            "size": "Manbaga qarab",
-            "rating": "9.2",
-            "is_popular": True,
-            "is_new": False,
-            "cover": f"https://cdn.cloudflare.steamstatic.com/steam/apps/{app_id}/header.jpg",
-            "screenshots": [],
-            "tags": tags,
-            "min_specs": {"cpu": "Intel Core i3 / AMD Ryzen 3", "gpu": "NVIDIA GTX 750 Ti / AMD RX 550", "ram": "8 GB"},
-            "max_specs": {"cpu": "Intel Core i5 / AMD Ryzen 5", "gpu": "NVIDIA GTX 1060 / AMD RX 580", "ram": "16 GB"},
-            "links": []
-        })
-    return catalog
-
-
-HUNDRED_CATALOG = build_hundred_catalog()
-
-
-def steam_item_to_game(item, tags=None):
-    app_id = item.get("id")
-    real_title = item.get("name") or "O'yin"
-    cover = f"https://cdn.cloudflare.steamstatic.com/steam/apps/{app_id}/header.jpg" if app_id else (item.get("tiny_image") or "")
-
-    return {
-        "id": slugify(real_title) or f"steam-{app_id}",
-        "steam_app_id": app_id,
-        "title": real_title,
-        "description": f"{real_title} — o'yin haqida ma'lumot va yuklab olish sahifalari.",
-        "release_date": "—",
-        "size": "Manbaga qarab",
-        "rating": "9.0",
-        "is_popular": False,
-        "is_new": False,
-        "cover": cover,
-        "screenshots": [],
-        "tags": tags or ["action"],
-        "min_specs": {"cpu": "Intel Core i3 / AMD Ryzen 3", "gpu": "NVIDIA GTX 750 Ti / AMD RX 550", "ram": "8 GB"},
-        "max_specs": {"cpu": "Intel Core i5 / AMD Ryzen 5", "gpu": "NVIDIA GTX 1060 / AMD RX 580", "ram": "16 GB"},
-        "links": []
+      activeFilterText.textContent = selectedTags.size === 0
+        ? 'Filtr: Barchasi'
+        : 'Filtr: ' + Array.from(selectedTags).join(', ');
     }
 
+    async function applyFilters() {
+      updateFilterButtonsUI();
 
-def enrich_full_game(game):
-    title = game.get("title", "")
-    app_id = game.get("steam_app_id")
+      if (selectedTags.size === 0) {
+        sectionTitle.textContent = "Barcha o'yinlar";
+        renderGames(allGames);
+        return;
+      }
 
-    if not app_id and game.get("cover"):
-        m = re.search(r"/apps/(\d+)/", game["cover"])
-        if m:
-            app_id = int(m.group(1))
+      const tagsParam = Array.from(selectedTags).join(',');
+      sectionTitle.textContent = `Filtr bo‘yicha o‘yinlar (${tagsParam})`;
+      gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">O‘yinlar yuklanmoqda...</p>';
 
-    if not app_id and title:
-        items = search_steam_items(title, limit=1)
-        if items:
-            app_id = items[0].get("id")
-            if app_id and not game.get("cover"):
-                game["cover"] = f"https://cdn.cloudflare.steamstatic.com/steam/apps/{app_id}/header.jpg"
+      try {
+        const res = await fetch(`/api/filter?tags=${encodeURIComponent(tagsParam)}`);
+        const filtered = await res.json();
+        if (Array.isArray(filtered) && filtered.length > 0) {
+          renderGames(filtered);
+          return;
+        }
+      } catch (e) {}
 
-    if app_id:
-        details = fetch_steam_app_details(app_id)
-        if details:
-            if details.get("header_image"):
-                game["cover"] = details["header_image"]
-            short_desc = details.get("short_description") or ""
-            if short_desc:
-                game["description"] = re.sub(r"<[^<]+?>", "", short_desc).strip()
-            rel = details.get("release_date", {})
-            if rel.get("date"):
-                game["release_date"] = rel.get("date")
-            raw_shots = details.get("screenshots", [])[:5]
-            shots = [
-                s.get("path_thumbnail") or s.get("path_full")
-                for s in raw_shots
-                if s.get("path_thumbnail") or s.get("path_full")
-            ]
-            if shots:
-                game["screenshots"] = shots
-
-            min_s, rec_s = parse_steam_specs_pair(details.get("pc_requirements"))
-            game["min_specs"] = min_s
-            game["max_specs"] = rec_s
-
-    game["links"] = resolve_all_links(title, steam_app_id=app_id)
-    return game
-
-
-@app.route("/")
-def index():
-    return render_template("index.html")
-
-
-@app.route("/api/games")
-def api_games():
-    return jsonify(HUNDRED_CATALOG)
-
-
-@app.route("/api/game-details")
-def api_game_details():
-    title = request.args.get("title", "").strip()
-    gid = request.args.get("id", "").strip()
-    app_id = request.args.get("app_id", "").strip()
-
-    for g in HUNDRED_CATALOG:
-        if (gid and g.get("id") == gid) or (title and g.get("title", "").lower() == title.lower()):
-            return jsonify(enrich_full_game(dict(g)))
-
-    base = {
-        "id": gid or slugify(title),
-        "steam_app_id": int(app_id) if app_id.isdigit() else None,
-        "title": title,
-        "description": f"{title} — o'yin haqida ma'lumot va yuklab olish sahifalari.",
-        "release_date": "—",
-        "size": "Manbaga qarab",
-        "rating": "9.0",
-        "cover": f"https://cdn.cloudflare.steamstatic.com/steam/apps/{app_id}/header.jpg" if app_id.isdigit() else "",
-        "screenshots": [],
-        "tags": ["action"],
-        "min_specs": {"cpu": "Intel Core i3 / AMD Ryzen 3", "gpu": "NVIDIA GTX 750 Ti", "ram": "8 GB"},
-        "max_specs": {"cpu": "Intel Core i5 / AMD Ryzen 5", "gpu": "NVIDIA GTX 1060", "ram": "16 GB"},
-        "links": []
+      const fallback = allGames.filter(g => {
+        const gTags = (g.tags || []).map(t => t.toLowerCase());
+        return Array.from(selectedTags).some(t => gTags.includes(t.toLowerCase()));
+      });
+      renderGames(fallback);
     }
-    return jsonify(enrich_full_game(base))
 
+    function renderGames(list) {
+      currentDisplayedGames = list;
+      gamesCount.textContent = `${list.length} ta`;
 
-@app.route("/api/filter")
-def api_filter():
-    raw_tags = request.args.get("tags", "").strip()
-    if not raw_tags:
-        return jsonify(HUNDRED_CATALOG)
+      if (!list.length) {
+        gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">Mos o‘yin topilmadi.</p>';
+        return;
+      }
 
-    tags = [t.strip().lower() for t in raw_tags.split(",") if t.strip()]
-    results = []
-    seen = set()
+      gamesGrid.innerHTML = list.map((game, idx) => {
+        const hasCover = game.cover && game.cover.trim() !== '';
+        const thumbHtml = hasCover
+          ? `<div class="game-thumb-wrap"><img src="${game.cover}" alt="${escapeHtml(game.title)}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>`
+          : '';
 
-    queries = []
-    for t in tags:
-        queries.extend(TAG_SEARCH_TERMS.get(t, [t]))
+        const ratingHtml = game.rating && game.rating !== '—'
+          ? `<span class="game-rating">★ ${escapeHtml(game.rating)}</span>`
+          : '';
 
-    for q_term in queries:
-        for item in search_steam_items(q_term, limit=25):
-            title = item.get("name", "").strip()
-            if title and title.lower() not in seen:
-                results.append(steam_item_to_game(item, tags=tags))
-                seen.add(title.lower())
-            if len(results) >= 100:
-                break
-        if len(results) >= 100:
-            break
+        return `
+          <div class="game-card" data-index="${idx}">
+            ${thumbHtml}
+            <div class="game-card-body">
+              <div class="game-card-title">${escapeHtml(game.title)}</div>
+              <div class="game-card-meta">
+                <span>${escapeHtml(game.size || "Steam'da ko'rish")}</span>
+                ${ratingHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
 
-    if len(results) < 100:
-        for g in HUNDRED_CATALOG:
-            if any(t in [x.lower() for x in g.get("tags", [])] for t in tags):
-                if g["title"].lower() not in seen:
-                    results.append(g)
-                    seen.add(g["title"].lower())
-                if len(results) >= 100:
-                    break
+    function buildFallbackLinks(game) {
+      const title = game.title || '';
+      const encoded = encodeURIComponent(title);
+      const slug = title.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
+      let steamUrl = `https://store.steampowered.com/search/?term=${encoded}`;
+      if (game.steam_app_id) {
+        steamUrl = `https://store.steampowered.com/app/${game.steam_app_id}/`;
+      } else if (game.cover) {
+        const m = game.cover.match(/\/apps\/(\d+)\//);
+        if (m) steamUrl = `https://store.steampowered.com/app/${m[1]}/`;
+      }
+      return [
+        { label: 'Steam', url: steamUrl },
+        { label: 'FitGirl Repacks', url: `https://fitgirl-repacks.site/${slug}/` },
+        { label: 'byXatab', url: `https://byxatab.com/index.php?do=search&subaction=search&story=${encoded}` }
+      ];
+    }
 
-    return jsonify(results[:100])
+    async function openGameModal(baseGame) {
+      renderModalContent(baseGame, true);
+      gameModal.classList.add('open');
 
+      try {
+        const params = new URLSearchParams({
+          title: baseGame.title || '',
+          id: baseGame.id || '',
+          app_id: baseGame.steam_app_id ? String(baseGame.steam_app_id) : ''
+        });
+        const res = await fetch(`/api/game-details?${params.toString()}`);
+        const fullGame = await res.json();
+        renderModalContent(fullGame, false);
+      } catch (e) {
+        renderModalContent(baseGame, false);
+      }
+    }
 
-@app.route("/api/suggest")
-def api_suggest():
-    q = request.args.get("q", "").strip()
-    if len(q) < 2:
-        return jsonify([])
+    function renderModalContent(game, isLoading) {
+      const hasCover = game.cover && game.cover.trim() !== '';
+      const coverHtml = hasCover
+        ? `<img id="modalMainCover" class="modal-cover" src="${game.cover}" alt="${escapeHtml(game.title)}" onerror="this.style.display='none'">`
+        : '';
 
-    q_lower = q.lower()
-    suggestions = []
-    seen = set()
+      const shots = (game.screenshots || []).filter(s => s && s.trim() !== '').slice(0, 5);
+      const shotsHtml = shots.length
+        ? `<div class="screenshots-row">
+            ${shots.map(src => `<img class="screenshot-item" src="${src}" alt="" onerror="this.style.display='none'" onclick="swapMainCover('${src}')">`).join('')}
+           </div>`
+        : (isLoading ? '<p style="color:#94a3b8; font-size:12px; margin-bottom:10px;">O‘yindan kadrlar va ma’lumotlar yuklanmoqda...</p>' : '');
 
-    for g in HUNDRED_CATALOG:
-        title = g.get("title", "")
-        if q_lower in title.lower() and title.lower() not in seen:
-            suggestions.append({
-                "id": g.get("id"),
-                "title": title,
-                "cover": g.get("cover", ""),
-                "app_id": g.get("steam_app_id", "")
-            })
-            seen.add(title.lower())
-        if len(suggestions) >= 5:
-            break
+      const ratingBadge = game.rating && game.rating !== '—' ? ` • Baho: <span style="color:#f59e0b;font-weight:700;">★ ${escapeHtml(game.rating)}</span>` : '';
+      const minSpecs = game.min_specs || {};
+      const maxSpecs = game.max_specs || {};
+      const links = (game.links && game.links.length) ? game.links : buildFallbackLinks(game);
 
-    if len(suggestions) < 8:
-        for item in search_steam_items(q, limit=8):
-            title = item.get("name", "").strip()
-            if title and title.lower() not in seen:
-                suggestions.append({
-                    "id": slugify(title),
-                    "title": title,
-                    "cover": item.get("tiny_image", ""),
-                    "app_id": item.get("id", "")
-                })
-                seen.add(title.lower())
-            if len(suggestions) >= 8:
-                break
+      const linksHtml = links.map(l => {
+        const lbl = (l.label || '').toLowerCase();
+        let cls = 'dl-btn';
+        if (lbl.includes('fitgirl')) cls += ' fitgirl';
+        else if (lbl.includes('xatab')) cls += ' xatab';
+        return `<a class="${cls}" href="${l.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)}</a>`;
+      }).join('');
 
-    return jsonify(suggestions)
+      modalContent.innerHTML = `
+        <button class="modal-close" onclick="closeGameModal()">✕</button>
+        ${coverHtml}
+        ${shotsHtml}
+        <h3 class="modal-title">${escapeHtml(game.title)}</h3>
+        <div class="modal-sub">Chiqarilgan sana: ${escapeHtml(game.release_date || '—')} • Hajmi: ${escapeHtml(game.size || "Steam'ga qarang")}${ratingBadge}</div>
+        <p class="modal-desc">${escapeHtml(game.description || '')}</p>
+        <div class="specs-grid">
+          <div class="spec-card">
+            <h4>Minimal setup</h4>
+            <div>CPU: ${escapeHtml(minSpecs.cpu || '—')}</div>
+            <div>GPU: ${escapeHtml(minSpecs.gpu || '—')}</div>
+            <div>RAM: ${escapeHtml(minSpecs.ram || '—')}</div>
+          </div>
+          <div class="spec-card">
+            <h4>Tavsiya etilgan setup</h4>
+            <div>CPU: ${escapeHtml(maxSpecs.cpu || '—')}</div>
+            <div>GPU: ${escapeHtml(maxSpecs.gpu || '—')}</div>
+            <div>RAM: ${escapeHtml(maxSpecs.ram || '—')}</div>
+          </div>
+        </div>
+        <div class="links-title">To‘g‘ridan-to‘g‘ri o‘yin sahifasidan yuklab olish:</div>
+        <div class="download-links">${linksHtml}</div>
+      `;
+    }
 
+    function swapMainCover(src) {
+      const mainImg = document.getElementById('modalMainCover');
+      if (mainImg) {
+        mainImg.src = src;
+        mainImg.style.display = 'block';
+      }
+    }
 
-@app.route("/api/search")
-def api_search():
-    q = request.args.get("q", "").strip()
-    if not q:
-        return jsonify(HUNDRED_CATALOG)
+    function closeGameModal() { gameModal.classList.remove('open'); }
 
-    q_lower = q.lower()
-    results = []
-    seen = set()
+    async function performSearch(queryText, chosenAppId = null) {
+      const q = (queryText !== undefined ? queryText : searchInput.value).trim();
+      suggestionsDropdown.classList.remove('open');
 
-    for g in HUNDRED_CATALOG:
-        if q_lower in g.get("title", "").lower():
-            results.append(g)
-            seen.add(g.get("title", "").lower())
+      if (!q) {
+        applyFilters();
+        return;
+      }
 
-    for item in search_steam_items(q, limit=20):
-        title = item.get("name", "").strip()
-        if title and title.lower() not in seen:
-            results.append(steam_item_to_game(item))
-            seen.add(title.lower())
+      sectionTitle.textContent = `"${q}" bo‘yicha natija`;
+      gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">Qidirilmoqda...</p>';
 
-    if not results:
-        results.append({
-            "id": slugify(q),
-            "title": q,
-            "description": f"{q} — o'yin haqida ma'lumot va yuklab olish sahifalari.",
-            "release_date": "—",
-            "size": "Manbaga qarab",
-            "rating": "—",
-            "cover": "",
-            "screenshots": [],
-            "tags": ["action"],
-            "min_specs": {"cpu": "Intel Core i3 / AMD Ryzen 3", "gpu": "NVIDIA GTX 750 Ti", "ram": "8 GB"},
-            "max_specs": {"cpu": "Intel Core i5 / AMD Ryzen 5", "gpu": "NVIDIA GTX 1060", "ram": "16 GB"},
-            "links": []
-        })
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+        const results = await res.json();
+        renderGames(results);
+        if (results.length > 0 && (chosenAppId || results[0].title.toLowerCase() === q.toLowerCase())) {
+          openGameModal(results[0]);
+        }
+      } catch (e) {
+        gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">Qidiruvda xatolik yuz berdi.</p>';
+      }
+    }
 
-    return jsonify(results)
+    searchInput.addEventListener('input', () => {
+      clearTimeout(suggestTimer);
+      const q = searchInput.value.trim();
+      if (q.length < 2) {
+        suggestionsDropdown.classList.remove('open');
+        suggestionsDropdown.innerHTML = '';
+        return;
+      }
 
+      suggestTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(`/api/suggest?q=${encodeURIComponent(q)}`);
+          const items = await res.json();
+          if (!items.length) {
+            suggestionsDropdown.classList.remove('open');
+            return;
+          }
 
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
+          suggestionsDropdown.innerHTML = items.map(item => {
+            const imgTag = item.cover
+              ? `<img class="suggestion-thumb" src="${item.cover}" alt="" onerror="this.style.display='none'">`
+              : '';
+            return `
+              <div class="suggestion-item" data-title="${escapeHtml(item.title)}" data-appid="${item.app_id || ''}">
+                ${imgTag}
+                <span class="suggestion-title">${escapeHtml(item.title)}</span>
+              </div>
+            `;
+          }).join('');
+          suggestionsDropdown.classList.add('open');
+        } catch (e) {
+          suggestionsDropdown.classList.remove('open');
+        }
+      }, 220);
+    });
+
+    suggestionsDropdown.addEventListener('click', (e) => {
+      const item = e.target.closest('.suggestion-item');
+      if (!item) return;
+      const chosenTitle = item.dataset.title;
+      const appId = item.dataset.appid || null;
+      searchInput.value = chosenTitle;
+      suggestionsDropdown.classList.remove('open');
+      performSearch(chosenTitle, appId);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('searchWrapper').contains(e.target)) {
+        suggestionsDropdown.classList.remove('open');
+      }
+    });
+
+    searchBtn.addEventListener('click', () => performSearch());
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') performSearch();
+    });
+
+    filterTagsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tag-btn');
+      if (!btn) return;
+      const tag = btn.dataset.tag;
+
+      if (tag === 'all') {
+        selectedTags.clear();
+      } else {
+        selectedTags.add(tag);
+      }
+      applyFilters();
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      selectedTags.clear();
+      searchInput.value = '';
+      suggestionsDropdown.classList.remove('open');
+      applyFilters();
+    });
+
+    let startY = 0;
+    let scrollStart = 0;
+
+    gamesGrid.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      movedDuringDrag = false;
+      startY = e.pageY;
+      scrollStart = window.scrollY;
+      gamesGrid.classList.add('dragging');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dy = e.pageY - startY;
+      if (Math.abs(dy) > 5) {
+        movedDuringDrag = true;
+        window.scrollTo(0, scrollStart - dy);
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      gamesGrid.classList.remove('dragging');
+    });
+
+    gamesGrid.addEventListener('click', (e) => {
+      if (movedDuringDrag) return;
+      const card = e.target.closest('.game-card');
+      if (!card) return;
+      const idx = Number(card.dataset.index);
+      if (currentDisplayedGames[idx]) {
+        openGameModal(currentDisplayedGames[idx]);
+      }
+    });
+
+    gameModal.addEventListener('click', (e) => {
+      if (e.target === gameModal) closeGameModal();
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
