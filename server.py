@@ -120,26 +120,48 @@ def find_byxatab_direct_url(title):
 
 
 def find_fitgirl_direct_url(title):
-    encoded = urllib.parse.quote(title)
+    """Cloudflare blokini aylanib o'tib, FitGirl'dagi aniq o'yin sahifasi havolasini topadi."""
     slug = slugify(title)
-    domains = ["https://fitgirl-repacks.site", "https://fitgirlrepacks.co"]
+    query = urllib.parse.quote(f'site:fitgirl-repacks.site "{title}"')
 
-    for domain in domains:
-        try:
-            api_url = f"{domain}/wp-json/wp/v2/posts?search={encoded}&per_page=5"
-            posts = fetch_json(api_url, timeout=4)
-            if isinstance(posts, list) and posts:
-                title_lower = title.lower()
-                for p in posts:
-                    rendered = p.get("title", {}).get("rendered", "").lower()
-                    link = p.get("link", "")
-                    if title_lower in rendered and link:
-                        return link
-                if posts[0].get("link"):
-                    return posts[0]["link"]
-        except Exception:
-            continue
+    # 1-usul: Bing RSS qidiruvi orqali indeksdagi aniq maqola havolasini olish
+    try:
+        rss_url = f"https://www.bing.com/search?q={query}&format=rss"
+        xml = fetch_text(rss_url, timeout=5)
+        links = re.findall(r"<link>(https?://fitgirl-repacks\.site/[^<]+)</link>", xml)
+        for link in links:
+            clean = link.strip()
+            # Bosh sahifa, tag, category yoki search (?s=) sahifalarini tashlab o'tamiz
+            if (
+                clean != "https://fitgirl-repacks.site/"
+                and "/tag/" not in clean
+                and "/category/" not in clean
+                and "?s=" not in clean
+                and "/page/" not in clean
+            ):
+                return clean
+    except Exception:
+        pass
 
+    # 2-usul: DuckDuckGo HTML orqali aniq maqola havolasini olish
+    try:
+        ddg_url = f"https://html.duckduckgo.com/html/?q={query}"
+        html = fetch_text(ddg_url, timeout=5)
+        raw_urls = re.findall(r"uddg=([^&\"']+)", html)
+        for enc_u in raw_urls:
+            decoded = urllib.parse.unquote(enc_u)
+            if (
+                decoded.startswith("https://fitgirl-repacks.site/")
+                and decoded != "https://fitgirl-repacks.site/"
+                and "/tag/" not in decoded
+                and "/category/" not in decoded
+                and "?s=" not in decoded
+            ):
+                return decoded
+    except Exception:
+        pass
+
+    # Zaxira sifatida search (?s=) emas, to'g'ridan-to'g'ri o'yin slug sahifasini qaytaramiz
     return f"https://fitgirl-repacks.site/{slug}/" if slug else "https://fitgirl-repacks.site/"
 
 
@@ -292,8 +314,6 @@ def api_filter():
     results = []
     seen = set()
 
-    # Filtr buyrugi berilganda katalogdagi tayyor ro'yxatga yopishmasdan,
-    # to'g'ridan-to'g'ri global Steam bazasidan istalgan o'yinlarni qidiramiz
     queries = []
     for t in tags:
         queries.extend(TAG_SEARCH_TERMS.get(t, [t]))
