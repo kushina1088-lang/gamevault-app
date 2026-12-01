@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GameVault Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #08080a;
+      --card: #121216;
+      --card-2: #191920;
+      --border: rgba(255, 255, 255, 0.08);
+      --gold: #f5b942;
+      --gold-2: #ffda7b;
+      --silver: #a1a1aa;
+      --text: #f4f4f6;
+      --muted: #8e8e98;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #171510 0%, var(--bg) 42%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    /* Top User Card (Uzpin style) */
+    .user-card {
+      background: linear-gradient(145deg, #17171c, #0f0f13);
+      border: 1px solid rgba(245, 185, 66, 0.22);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .user-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #8a641b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #0b0b0d;
+      font-size: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(245, 185, 66, 0.55);
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .user-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .user-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .rank-badge {
+      background: rgba(245, 185, 66, 0.14);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      color: var(--gold-2);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .xp-wrap {
+      margin-top: 12px;
+    }
+
+    .xp-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--silver);
+      margin-bottom: 5px;
+    }
+
+    .xp-bar {
+      height: 7px;
+      background: #23232b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 35%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-2));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Banner Slider */
+    .banner-track {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      margin-bottom: 14px;
+    }
+
+    .banner-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .banner-item {
+      min-width: 86%;
+      height: 142px;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      scroll-snap-align: start;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .banner-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.68);
+    }
+
+    .banner-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(8, 8, 10, 0.95) 10%, transparent 75%);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .banner-tag {
+      align-self: flex-start;
+      background: linear-gradient(90deg, var(--gold), var(--gold-2));
+      color: #0b0b0d;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .banner-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .banner-meta {
+      font-size: 11px;
+      color: #d4d4dc;
+      margin-top: 2px;
+    }
+
+    /* Search + Filter Bar */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0 12px;
+      height: 44px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .search-box input::placeholder {
+      color: var(--muted);
+    }
+
+    .filter-btn {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      background: linear-gradient(145deg, #1d1b15, #121216);
+      color: var(--gold-2);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-panel {
+      display: none;
+      flex-wrap: wrap;
+      gap: 7px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px;
+      margin-bottom: 12px;
+    }
+
+    .filter-panel.open {
+      display: flex;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--card-2);
+      color: var(--silver);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: linear-gradient(90deg, var(--gold), var(--gold-2));
+      color: #0b0b0d;
+      font-weight: 700;
+      border-color: transparent;
+    }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0 10px;
+    }
+
+    .sec-head h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .sec-head span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Games Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .games-grid.single {
+      grid-template-columns: 1fr;
+    }
+
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .game-card:active {
+      transform: scale(0.98);
+    }
+
+    .game-card.dynamic-card {
+      border-color: rgba(245, 185, 66, 0.45);
+      background: linear-gradient(160deg, #1b1811, #121216);
+    }
+
+    .game-cover {
+      width: 100%;
+      height: 118px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .games-grid.single .game-cover {
+      height: 175px;
+    }
+
+    .game-body {
+      padding: 10px;
+    }
+
+    .game-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.25;
+    }
+
+    .game-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .rating {
+      color: var(--gold-2);
+      font-weight: 700;
+    }
+
+    /* Tabs */
+    .tab-page {
+      display: none;
+    }
+
+    .tab-page.active {
+      display: block;
+    }
+
+    /* History List */
+    .history-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .history-sub {
+      font-size: 12px;
+      color: var(--gold-2);
+      margin-top: 3px;
+    }
+
+    .history-time {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Profile Card */
+    .profile-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .profile-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .profile-row:last-child {
+      border-bottom: none;
+    }
+
+    .profile-row span:first-child {
+      color: var(--muted);
+    }
+
+    /* Floating Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 452px;
+      background: rgba(16, 16, 20, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      z-index: 50;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--gold-2);
+      background: rgba(245, 185, 66, 0.12);
+    }
+
+    .nav-icon {
+      font-size: 17px;
+    }
+
+    /* Game Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #111115;
+      border-top: 1px solid rgba(245, 185, 66, 0.35);
+      border-radius: 24px 24px 0 0;
+      padding: 16px;
+    }
+
+    .modal-cover {
+      width: 100%;
+      height: 185px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .close-btn {
+      background: #22222a;
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: #cfcfe0;
+      line-height: 1.45;
+      margin: 10px 0 14px;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .spec-card {
+      background: #18181f;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+    }
+
+    .spec-card h4 {
+      font-size: 12px;
+      color: var(--gold-2);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .spec-line {
+      font-size: 12px;
+      color: #dcdce6;
+      margin-bottom: 4px;
+    }
+
+    .spec-line b {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .dl-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-2));
+      color: #0b0b0d;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      text-decoration: none;
+      margin-bottom: 8px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 28px 12px;
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top User Profile Card -->
+    <div class="user-card">
+      <div class="user-top">
+        <div class="user-info">
+          <div class="avatar" id="userAvatar">G</div>
+          <div>
+            <div class="user-name" id="userName">Foydalanuvchi</div>
+            <div class="user-sub" id="userHandle">@gamer</div>
+          </div>
+        </div>
+        <div class="rank-badge" id="userRank">PRO GAMER</div>
+      </div>
+      <div class="xp-wrap">
+        <div class="xp-labels">
+          <span>Katalog faolligi</span>
+          <span id="xpText">0 ta yuklama</span>
+        </div>
+        <div class="xp-bar">
+          <div class="xp-fill" id="xpFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOME TAB -->
+    <div class="tab-page active" id="tab-home">
+      <div class="banner-track" id="bannerTrack"></div>
+
+      <div class="search-row">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Istalgan o'yin nomini yozing..." autocomplete="off" />
+        </div>
+        <button class="filter-btn" id="filterToggle" type="button">Filtr</button>
+      </div>
+
+      <div class="filter-panel" id="filterPanel"></div>
+
+      <div class="sec-head">
+        <h3 id="listHeading">O'yinlar katalogi</h3>
+        <span id="gamesCount">0 ta</span>
+      </div>
+
+      <div class="games-grid" id="gamesGrid"></div>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div class="tab-page" id="tab-history">
+      <div class="sec-head">
+        <h3>Yuklab olish tarixi</h3>
+        <span id="historyCount">0 ta</span>
+      </div>
+      <div id="historyList"></div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div class="tab-page" id="tab-profile">
+      <div class="sec-head">
+        <h3>Profil ma'lumotlari</h3>
+      </div>
+      <div class="profile-box">
+        <div class="profile-row">
+          <span>Ism</span>
+          <b id="profName">-</b>
+        </div>
+        <div class="profile-row">
+          <span>Username</span>
+          <b id="profUsername">-</b>
+        </div>
+        <div class="profile-row">
+          <span>Telegram ID</span>
+          <b id="profId">-</b>
+        </div>
+        <div class="profile-row">
+          <span>Bosilgan havolalar</span>
+          <b id="profClicks">0 ta</b>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Floating Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" type="button">
+      <span class="nav-icon">⌂</span>
+      <span>Bosh sahifa</span>
+    </button>
+    <button class="nav-btn" data-tab="history" type="button">
+      <span class="nav-icon">◷</span>
+      <span>Tarix</span>
+    </button>
+    <button class="nav-btn" data-tab="profile" type="button">
+      <span class="nav-icon">◉</span>
+      <span>Profil</span>
+    </button>
+  </nav>
+
+  <!-- Game Details Modal -->
+  <div class="modal-backdrop" id="gameModal">
+    <div class="modal-sheet">
+      <img src="" alt="" class="modal-cover" id="modalCover" />
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle" style="font-size:18px;font-weight:800;"></h2>
+          <div id="modalMeta" style="font-size:12px;color:var(--muted);margin-top:3px;"></div>
+        </div>
+        <button class="close-btn" id="closeModal" type="button">✕</button>
+      </div>
+      <p class="modal-desc" id="modalDesc"></p>
+
+      <div class="specs-grid">
+        <div class="spec-card">
+          <h4>Minimum tizim talablari</h4>
+          <div class="spec-line"><b>CPU:</b> <span id="minCpu"></span></div>
+          <div class="spec-line"><b>GPU:</b> <span id="minGpu"></span></div>
+          <div class="spec-line"><b>RAM:</b> <span id="minRam"></span></div>
+        </div>
+        <div class="spec-card">
+          <h4>Maximum (Tavsiya etilgan) talablar</h4>
+          <div class="spec-line"><b>CPU:</b> <span id="maxCpu"></span></div>
+          <div class="spec-line"><b>GPU:</b> <span id="maxGpu"></span></div>
+          <div class="spec-line"><b>RAM:</b> <span id="maxRam"></span></div>
+        </div>
+      </div>
+
+      <div id="modalLinks"></div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const currentUser = {
+      id: tgUser ? String(tgUser.id) : "guest",
+      name: tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") : "Mehmon Gamer",
+      username: tgUser && tgUser.username ? `@${tgUser.username}` : "@gamevault_user",
+      photo: tgUser && tgUser.photo_url ? tgUser.photo_url : ""
+    };
+
+    document.getElementById("userName").textContent = currentUser.name;
+    document.getElementById("userHandle").textContent = currentUser.username;
+    document.getElementById("profName").textContent = currentUser.name;
+    document.getElementById("profUsername").textContent = currentUser.username;
+    document.getElementById("profId").textContent = currentUser.id;
+
+    const avatarEl = document.getElementById("userAvatar");
+    if (currentUser.photo) {
+      avatarEl.innerHTML = `<img src="${currentUser.photo}" alt="avatar">`;
+    } else {
+      avatarEl.textContent = (currentUser.name || "G").charAt(0).toUpperCase();
+    }
+
+    const TAG_LABELS = {
+      all: "Barchasi",
+      "open-world": "Ochiq dunyo",
+      action: "Aksion",
+      story: "Hikoyali",
+      rpg: "RPG",
+      multiplayer: "Multiplayer",
+      "co-op": "Co-op",
+      survival: "Omon qolish",
+      "3d": "3D",
+      "2d": "2D",
+      anime: "Anime",
+      horror: "Horror"
+    };
+
+    let allGames = [];
+    let activeTag = "all";
+    let searchTimer = null;
+
+    function renderFilters() {
+      const panel = document.getElementById("filterPanel");
+      panel.innerHTML = "";
+      Object.entries(TAG_LABELS).forEach(([key, label]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip ${activeTag === key ? "active" : ""}`;
+        btn.textContent = label;
+        btn.onclick = () => {
+          activeTag = key;
+          renderFilters();
+          runSearchAndFilter();
+        };
+        panel.appendChild(btn);
+      });
+    }
+
+    function renderBanners(games) {
+      const track = document.getElementById("bannerTrack");
+      const featured = games.filter(g => g.is_popular || g.is_new).slice(0, 5);
+      track.innerHTML = "";
+      featured.forEach(game => {
+        const div = document.createElement("div");
+        div.className = "banner-item";
+        div.innerHTML = `
+          <img src="${game.cover}" alt="${game.title}">
+          <div class="banner-overlay">
+            <span class="banner-tag">${game.is_new ? "Yangi" : "Top O'yin"}</span>
+            <div class="banner-title">${game.title}</div>
+            <div class="banner-meta">★ ${game.rating || "9.0"} • ${game.size || "PC"}</div>
+          </div>
+        `;
+        div.onclick = () => openGameModal(game);
+        track.appendChild(div);
+      });
+    }
+
+    function renderGames(list) {
+      const grid = document.getElementById("gamesGrid");
+      const countEl = document.getElementById("gamesCount");
+      countEl.textContent = `${list.length} ta`;
+      grid.className = list.length === 1 ? "games-grid single" : "games-grid";
+      grid.innerHTML = "";
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-msg" style="grid-column:1/-1;">Mos o'yin topilmadi.</div>`;
+        return;
+      }
+
+      list.forEach(game => {
+        const card = document.createElement("div");
+        card.className = `game-card ${game.is_dynamic ? "dynamic-card" : ""}`;
+        card.innerHTML = `
+          <img class="game-cover" src="${game.cover}" alt="${game.title}">
+          <div class="game-body">
+            <div class="game-title">${game.title}</div>
+            <div class="game-meta">
+              <span>${game.size || "PC"}</span>
+              <span class="rating">★ ${game.rating || "9.0"}</span>
+            </div>
+          </div>
+        `;
+        card.onclick = () => openGameModal(game);
+        grid.appendChild(card);
+      });
+    }
+
+    async function runSearchAndFilter() {
+      const q = document.getElementById("searchInput").value.trim();
+      const heading = document.getElementById("listHeading");
+
+      if (!q) {
+        heading.textContent = activeTag === "all" ? "O'yinlar katalogi" : `Filtr: ${TAG_LABELS[activeTag]}`;
+        const filtered = activeTag === "all"
+          ? allGames
+          : allGames.filter(g => Array.isArray(g.tags) && g.tags.includes(activeTag));
+        renderGames(filtered);
+        return;
+      }
+
+      heading.textContent = `"${q}" bo'yicha natija`;
+      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      let combined = Array.isArray(data.results) ? [...data.results] : [];
+      if (data.dynamic) {
+        combined.unshift(data.dynamic);
+      }
+      if (activeTag !== "all") {
+        combined = combined.filter(g => g.is_dynamic || (Array.isArray(g.tags) && g.tags.includes(activeTag)));
+      }
+      renderGames(combined);
+    }
+
+    function openGameModal(game) {
+      document.getElementById("modalCover").src = game.cover || "";
+      document.getElementById("modalTitle").textContent = game.title || "";
+      document.getElementById("modalMeta").textContent = `${game.release_date || "PC"} • Hajmi: ${game.size || "-"} • Reyting: ★ ${game.rating || "9.0"}`;
+      document.getElementById("modalDesc").textContent = game.description || "";
+
+      const min = game.min_specs || {};
+      const max = game.max_specs || {};
+      document.getElementById("minCpu").textContent = min.cpu || "-";
+      document.getElementById("minGpu").textContent = min.gpu || "-";
+      document.getElementById("minRam").textContent = min.ram || "-";
+      document.getElementById("maxCpu").textContent = max.cpu || "-";
+      document.getElementById("maxGpu").textContent = max.gpu || "-";
+      document.getElementById("maxRam").textContent = max.ram || "-";
+
+      const linksBox = document.getElementById("modalLinks");
+      linksBox.innerHTML = "";
+      (game.links || []).forEach(link => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dl-btn";
+        btn.innerHTML = `<span>${link.label}</span><span>Yuklab olish ↗</span>`;
+        btn.onclick = () => handleDownloadClick(game, link);
+        linksBox.appendChild(btn);
+      });
+
+      document.getElementById("gameModal").classList.add("open");
+    }
+
+    async function handleDownloadClick(game, link) {
+      try {
+        await fetch("/api/history/click", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            user_id: currentUser.id,
+            user_name: currentUser.name,
+            game_id: game.id,
+            game_title: game.title,
+            link_label: link.label,
+            link_url: link.url
+          })
+        });
+        loadHistory();
+      } catch (e) {}
+
+      if (tg && tg.openLink) {
+        tg.openLink(link.url);
+      } else {
+        window.open(link.url, "_blank");
+      }
+    }
+
+    async function loadHistory() {
+      const res = await fetch(`/api/history?user_id=${encodeURIComponent(currentUser.id)}`);
+      const items = await res.json();
+      const listEl = document.getElementById("historyList");
+      const count = Array.isArray(items) ? items.length : 0;
+
+      document.getElementById("historyCount").textContent = `${count} ta`;
+      document.getElementById("profClicks").textContent = `${count} ta`;
+      document.getElementById("xpText").textContent = `${count} ta yuklama`;
+      document.getElementById("xpFill").style.width = `${Math.min(100, 15 + count * 12)}%`;
+
+      if (!count) {
+        listEl.innerHTML = `<div class="empty-msg">Hali birorta yuklab olish havolasi bosilmagan.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(item => `
+        <div class="history-item">
+          <div>
+            <div class="history-title">${item.game_title}</div>
+            <div class="history-sub">${item.link_label}</div>
+          </div>
+          <div class="history-time">${item.clicked_at}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("filterToggle").onclick = () => {
+      document.getElementById("filterPanel").classList.toggle("open");
+    };
+
+    document.getElementById("searchInput").addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(runSearchAndFilter, 220);
+    });
+
+    document.getElementById("closeModal").onclick = () => {
+      document.getElementById("gameModal").classList.remove("open");
+    };
+
+    document.getElementById("gameModal").onclick = (e) => {
+      if (e.target.id === "gameModal") {
+        document.getElementById("gameModal").classList.remove("open");
+      }
+    };
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.getAttribute("data-tab");
+        document.getElementById(`tab-${tab}`).classList.add("active");
+        if (tab === "history") loadHistory();
+      };
+    });
+
+    async function init() {
+      renderFilters();
+      const res = await fetch("/api/games");
+      allGames = await res.json();
+      renderBanners(allGames);
+      renderGames(allGames);
+      loadHistory();
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+[
+  {
+    "id": "gta-v",
+    "title": "Grand Theft Auto V",
+    "description": "Los Santos shahridagi ochiq dunyo aksion-sarguzasht o'yini: yolg'iz hikoya rejimi va onlayn ko'p o'yinchi imkoniyatlari.",
+    "release_date": "2015-04-14",
+    "size": "112 GB",
+    "rating": "9.6",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=900&q=80",
+    "tags": ["story", "multiplayer", "solo", "gun", "3d", "open-world", "action"],
+    "min_specs": {
+      "cpu": "Intel Core i5-3470 / AMD X8 FX-8350",
+      "gpu": "NVIDIA GTX 660 2GB / AMD HD 7870 2GB",
+      "ram": "8 GB"
+    },
+    "max_specs": {
+      "cpu": "Intel Core i7-4770K / AMD FX-9590",
+      "gpu": "NVIDIA GTX 1060 6GB / AMD RX 480 4GB",
+      "ram": "16 GB"
+    },
+    "links": [
+      {
+        "label": "FitGirl Repacks (Rasmiy)",
+        "url": "https://fitgirl-repacks.site/"
+      },
+      {
+        "label": "ByXatab Qidiruv",
+        "url": "https://byxatab.com/"
+      }
+    ]
+  },
+  {
+    "id": "the-forest",
+    "title": "The Forest",
+    "description": "Sirli orolda omon qolish, baza qurish va hamkorlikda (co-op) sarguzasht o'yini.",
+    "release_date": "2018-04-30",
+    "size": "5.4 GB",
+    "rating": "9.1",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=80",
+    "tags": ["survival", "multiplayer", "co-op", "3d", "horror", "story"],
+    "min_specs": {
+      "cpu": "Intel Core i3-9100F / AMD Ryzen 3 1200",
+      "gpu": "NVIDIA GTX 560 / AMD RX 550",
+      "ram": "4 GB"
+    },
+    "max_specs": {
+      "cpu": "Intel Core i5-10400F / AMD Ryzen 5 3600",
+      "gpu": "NVIDIA GTX 1060 / AMD RX 580",
+      "ram": "8 GB"
+    },
+    "links": [
+      {
+        "label": "FitGirl Repacks (Rasmiy)",
+        "url": "https://fitgirl-repacks.site/"
+      },
+      {
+        "label": "ByXatab Qidiruv",
+        "url": "https://byxatab.com/"
+      }
+    ]
+  },
+  {
+    "id": "minecraft",
+    "title": "Minecraft",
+    "description": "Bloklardan iborat cheksiz dunyo: qurilish, omon qolish, modlar va do'stlar bilan o'ynash.",
+    "release_date": "2011-11-18",
+    "size": "1.2 GB",
+    "rating": "9.5",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://images.unsplash.com/photo-1627398242454-45a1465c2479?auto=format&fit=crop&w=900&q=80",
+    "tags": ["survival", "multiplayer", "co-op", "3d", "open-world", "action"],
+    "min_specs": {
+      "cpu": "Intel Core i3-3210 / AMD A8-7600",
+      "gpu": "Intel HD 4000 / GeForce GT 420",
+      "ram": "4 GB"
+    },
+    "max_specs": {
+      "cpu": "Intel Core i5-4690 / AMD A10-7800",
+      "gpu": "GeForce GTX 750 Ti / Radeon R7 250",
+      "ram": "8 GB"
+    },
+    "links": [
+      {
+        "label": "Rasmiy Minecraft Sayti",
+        "url": "https://www.minecraft.net/"
+      }
+    ]
+  },
+  {
+    "id": "cyberpunk-2077",
+    "title": "Cyberpunk 2077",
+    "description": "Kelajakdagi Night City shahrida kechuvchi hikoyaga boy 3D RPG va aksion o'yini.",
+    "release_date": "2020-12-10",
+    "size": "68.2 GB",
+    "rating": "9.3",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=900&q=80",
+    "tags": ["story", "solo", "gun", "3d", "rpg", "open-world", "action"],
+    "min_specs": {
+      "cpu": "Intel Core i7-6700 / AMD Ryzen 5 1600",
+      "gpu": "NVIDIA GTX 1060 6GB / AMD RX 580 8GB",
+      "ram": "12 GB"
+    },
+    "max_specs": {
+      "cpu": "Intel Core i7-12700 / AMD Ryzen 7 7800X3D",
+      "gpu": "NVIDIA RTX 2060 Super / AMD RX 6700 XT",
+      "ram": "16 GB"
+    },
+    "links": [
+      {
+        "label": "FitGirl Repacks (Rasmiy)",
+        "url": "https://fitgirl-repacks.site/"
+      },
+      {
+        "label": "ByXatab Qidiruv",
+        "url": "https://byxatab.com/"
+      }
+    ]
+  },
+  {
+    "id": "witcher-3",
+    "title": "The Witcher 3: Wild Hunt",
+    "description": "Keng fantaziya olamida kechuvchi afsonaviy RPG: maxluqlar ovi, qarorlar va chuqur hikoya.",
+    "release_date": "2015-05-19",
+    "size": "48.5 GB",
+    "rating": "9.7",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=900&q=80",
+    "tags": ["story", "solo", "3d", "rpg", "open-world", "action"],
+    "min_specs": {
+      "cpu": "Intel Core i5-2500K / AMD Phenom II X4 940",
+      "gpu": "NVIDIA GTX 660 / AMD Radeon HD 7870",
+      "ram": "6 GB"
+    },
+    "max_specs": {
+      "cpu": "Intel Core i7-3770 / AMD FX-8350",
+      "gpu": "NVIDIA GTX 770 / AMD Radeon R9 290",
+      "ram": "8 GB"
+    },
+    "links": [
+      {
+        "label": "FitGirl Repacks (Rasmiy)",
+        "url": "https://fitgirl-repacks.site/"
+      },
+      {
+        "label": "ByXatab Qidiruv",
+        "url": "https://byxatab.com/"
+      }
+    ]
+  },
+  {
+    "id": "terraria",
+    "title": "Terraria",
+    "description": "2D omon qolish, qazilma boyliklar va boss janglariga boy sarguzasht o'yini.",
+    "release_date": "2011-05-16",
+    "size": "450 MB",
+    "rating": "9.2",
+    "is_popular": false,
+    "is_new": false,
+    "cover": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80",
+    "tags": ["2d", "survival", "multiplayer", "co-op", "action", "rpg"],
+    "min_specs": {
+      "cpu": "Dual Core 2.0 GHz",
+      "gpu": "128 MB DirectX 9.1 / Shader Model 2.0+",
+      "ram": "2.5 GB"
+    },
+    "max_specs": {
+      "cpu": "Quad Core 3.0 GHz",
+      "gpu": "256 MB DirectX 9.1 / Shader Model 3.0+",
+      "ram": "4 GB"
+    },
+    "links": [
+      {
+        "label": "Steam Sahifasi",
+        "url": "https://store.steampowered.com/"
+      }
+    ]
+  },
+  {
+    "id": "genshin-impact",
+    "title": "Genshin Impact",
+    "description": "Anime uslubidagi keng 3D olam, elementar jang tizimi va hamkorlikdagi sarguzashtlar.",
+    "release_date": "2020-09-28",
+    "size": "62.0 GB",
+    "rating": "8.9",
+    "is_popular": false,
+    "is_new": true,
+    "cover": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=900&q=80",
+    "tags": ["anime", "3d", "rpg", "open-world", "co-op", "action"],
+    "min_specs": {
+      "cpu": "Intel Core i5-8400 / AMD Ryzen 5 2600",
+      "gpu": "NVIDIA GT 1030 / GTX 750 Ti",
+      "ram": "8 GB"
+    },
+    "max_specs": {
+      "cpu": "Intel Core i7-9700 / AMD Ryzen 7 3700X",
+      "gpu": "NVIDIA GTX 1060 / RTX 2060",
+      "ram": "16 GB"
+    },
+    "links": [
+      {
+        "label": "HoYoVerse Rasmiy",
+        "url": "https://genshin.hoyoverse.com/"
+      }
+    ]
+  },
+  {
+    "id": "hollow-knight-silksong-showcase",
+    "title": "Hollow Knight: Silksong",
+    "description": "Tezkor harakatlar, sirli hududlar va qiziqarli hikoyaga ega 2D sarguzasht/RPG o'yini.",
+    "release_date": "2025-09-04",
+    "size": "9.0 GB",
+    "rating": "9.4",
+    "is_popular": false,
+    "is_new": true,
+    "cover": "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=900&q=80",
+    "tags": ["2d", "solo", "story", "action", "rpg"],
+    "min_specs": {
+      "cpu": "Intel Core i3-3240 / AMD FX-4300",
+      "gpu": "NVIDIA GTX 560 Ti / AMD Radeon HD 7750",
+      "ram": "4 GB"
+    },
+    "max_specs": {
+      "cpu": "Intel Core i5-8400 / AMD Ryzen 5 1600",
+      "gpu": "NVIDIA GTX 1060 / AMD RX 580",
+      "ram": "8 GB"
+    },
+    "links": [
+      {
+        "label": "Steam Sahifasi",
+        "url": "https://store.steampowered.com/"
+      },
+      {
+        "label": "FitGirl Repacks",
+        "url": "https://fitgirl-repacks.site/"
+      }
+    ]
+  },
+  {
+    "id": "persona-5-royal",
+    "title": "Persona 5 Royal",
+    "description": "Uslubli anime estetikasiga ega chuqur hikoyali 3D RPG o'yini.",
+    "release_date": "2022-10-21",
+    "size": "41.0 GB",
+    "rating": "9.5",
+    "is_popular": false,
+    "is_new": true,
+    "cover": "https://images.unsplash.com/photo-1534423861386-85a16f5d13fd?auto=format&fit=crop&w=900&q=80",
+    "tags": ["anime", "story", "solo", "3d", "rpg"],
+    "min_specs": {
+      "cpu": "Intel Core i7-4790 / AMD Ryzen 5 1500X",
+      "gpu": "NVIDIA GTX 750 Ti / AMD Radeon RX 460",
+      "ram": "8 GB"
+    },
+    "max_specs": {
+      "cpu": "Intel Core i7-8700 / AMD Ryzen 5 3600",
+      "gpu": "NVIDIA GTX 1650 / AMD Radeon RX 560",
+      "ram": "8 GB"
+    },
+    "links": [
+      {
+        "label": "FitGirl Repacks (Rasmiy)",
+        "url": "https://fitgirl-repacks.site/"
+      },
+      {
+        "label": "ByXatab Qidiruv",
+        "url": "https://byxatab.com/"
+      }
+    ]
+  },
+  {
+    "id": "red-dead-redemption-2",
+    "title": "Red Dead Redemption 2",
+    "description": "Yovvoyi G'arbda kechuvchi batafsil ochiq dunyo, ovchilik, ot minish va chuqur hikoya.",
+    "release_date": "2019-11-05",
+    "size": "120.0 GB",
+    "rating": "9.8",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80",
+    "tags": ["story", "solo", "gun", "3d", "open-world", "action"],
+    "min_specs": {
+      "cpu": "Intel Core i5-2500K / AMD FX-6300",
+      "gpu": "NVIDIA GTX 770 2GB / AMD Radeon R9 280 3GB",
+      "ram": "8 GB"
+    },
+    "max_specs": {
+      "cpu": "Intel Core i7-4770K / AMD Ryzen 5 1500X",
+      "gpu": "NVIDIA GTX 1060 6GB / AMD Radeon RX 480 4GB",
+      "ram": "12 GB"
+    },
+    "links": [
+      {
+        "label": "FitGirl Repacks (Rasmiy)",
+        "url": "https://fitgirl-repacks.site/"
+      },
+      {
+        "label": "Steam Sahifasi",
+        "url": "https://store.steampowered.com/"
+      }
+    ]
+  },
+  {
+    "id": "counter-strike-2",
+    "title": "Counter-Strike 2",
+    "description": "Jamoaviy taktik otishma (FPS) o'yini: reytingli o'yinlar, xarita strategiyalari va raqobat.",
+    "release_date": "2023-09-27",
+    "size": "85.0 GB",
+    "rating": "8.8",
+    "is_popular": true,
+    "is_new": true,
+    "cover": "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=900&q=80",
+    "tags": ["multiplayer", "gun", "3d", "action"],
+    "min_specs": {
+      "cpu": "4 thread CPU - Intel Core i5-750",
+      "gpu": "GTX 1060 / RX 580 (DirectX 11, 1GB+)",
+      "ram": "8 GB"
+    },
+    "max_specs": {
+      "cpu": "Intel Core i5-12400F / AMD Ryzen 5 5600",
+      "gpu": "NVIDIA RTX 2060 / AMD RX 6600",
+      "ram": "16 GB"
+    },
+    "links": [
+      {
+        "label": "Steam Rasmiy Sahifa",
+        "url": "https://store.steampowered.com/app/730/CounterStrike_2/"
+      }
+    ]
+  },
+  {
+    "id": "god-of-war-2018",
+    "title": "God of War",
+    "description": "Skandinaviya mifologiyasiga asoslangan Kratos va Atreusning ta'sirli 3D sarguzashti.",
+    "release_date": "2022-01-14",
+    "size": "70.0 GB",
+    "rating": "9.7",
+    "is_popular": true,
+    "is_new": false,
+    "cover": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=900&q=80",
+    "tags": ["story", "solo", "3d", "action", "rpg"],
+    "min_specs": {
+      "cpu": "Intel Core i5-2500K / AMD Ryzen 3 1200",
+      "gpu": "NVIDIA GTX 960 4GB / AMD R9 290X 4GB",
+      "ram": "8 GB"
+    },
+    "max_specs": {
+      "cpu": "Intel Core i5-6600K / AMD Ryzen 5 2400G",
+      "gpu": "NVIDIA GTX 1060 6GB / AMD RX 570 4GB",
+      "ram": "8 GB"
+    },
+    "links": [
+      {
+        "label": "FitGirl Repacks (Rasmiy)",
+        "url": "https://fitgirl-repacks.site/"
+      },
+      {
+        "label": "Steam Sahifasi",
+        "url": "https://store.steampowered.com/"
+      }
+    ]
+  }
+]
