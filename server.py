@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import re
@@ -77,6 +78,99 @@ def slugify_underscore(text):
     return slugify(text).replace("-", "_")
 
 
+def decode_bing_url(raw_link):
+    """Bing redirect (bing.com/ck/a?...&u=a1...) bo'lsa ichidagi haqiqiy URL ni chiqaradi."""
+    if "bing.com/ck/a" in raw_link:
+        parsed = urllib.parse.urlparse(raw_link)
+        qs = urllib.parse.parse_qs(parsed.query)
+        u_vals = qs.get("u", [])
+        if u_vals:
+            val = u_vals[0]
+            if val.startswith("a1"):
+                b64 = val[2:]
+                b64 += "=" * ((4 - len(b64) % 4) % 4)
+                try:
+                    return base64.urlsafe_b64decode(b64).decode("utf-8", errors="ignore")
+                except Exception:
+                    pass
+    return raw_link
+
+
+def search_web_for_domain(domain_filter, title):
+    """Istalgan saytdan aynan shu o'yinning to'g'ridan-to'g'ri maqola havolasini topadi."""
+    query = urllib.parse.quote(f'site:{domain_filter} "{title}"')
+    found_urls = []
+
+    # 1. Bing RSS orqali
+    try:
+        rss_url = f"https://www.bing.com/search?q={query}&format=rss"
+        xml = fetch_text(rss_url, timeout=5)
+        for raw_link in re.findall(r"<link>([^<]+)</link>", xml):
+            clean = decode_bing_url(raw_link.strip())
+            if domain_filter in clean:
+                found_urls.append(clean)
+    except Exception:
+        pass
+
+    # 2. DuckDuckGo HTML orqali (agar Bing bo'sh qaytarsa)
+    if not found_urls:
+        try:
+            ddg_url = f"https://html.duckduckgo.com/html/?q={query}"
+            html = fetch_text(ddg_url, timeout=5)
+            for enc_u in re.findall(r"uddg=([^&\"']+)", html):
+                decoded = urllib.parse.unquote(enc_u)
+                if domain_filter in decoded:
+                    found_urls.append(decoded)
+        except Exception:
+            pass
+
+    return found_urls
+
+
+def find_byxatab_direct_url(title):
+    """byXatab saytidan har qanday o'yinning ID raqamli ichki sahifasini topadi."""
+    # 1. Qidiruv indeksi orqali aniq o'yin sahifasi (/games/torrent_igry/.../2009-5-1-0-3571)
+    urls = search_web_for_domain("byxatab.com/games/torrent_igry", title)
+    for u in urls:
+        if re.search(r"/games/torrent_igry/[^/]+/[^/]+/[\d-]+", u):
+            return u
+
+    # 2. To'g'ridan-to'g'ri byxatab.com ichki qidiruvidan nisbiy va to'liq havolalarni olish
+    encoded = urllib.parse.quote(title)
+    search_url = f"https://byxatab.com/index.php?do=search&subaction=search&story={encoded}"
+    try:
+        html = fetch_text(search_url, timeout=5)
+        rel_matches = re.findall(r'href="((?:https?://byxatab\.com)?/games/torrent_igry/[^"]+/[\d-]+)"', html)
+        if rel_matches:
+            first = rel_matches[0]
+            return first if first.startswith("http") else f"https://byxatab.com{first}"
+    except Exception:
+        pass
+
+    # 3. Google orqali to'g'ridan-to'g'ri birinchi natijaga o'tish (hech qachon xato sahifa chiqmaydi)
+    q_lucky = urllib.parse.quote(f"site:byxatab.com/games/torrent_igry {title}")
+    return f"https://www.google.com/search?btnI=1&q={q_lucky}"
+
+
+def find_fitgirl_direct_url(title):
+    """FitGirl Repacks saytidan har qanday o'yinning to'g'ridan-to'g'ri yuklash sahifasini topadi."""
+    slug = slugify(title)
+    urls = search_web_for_domain("fitgirl-repacks.site", title)
+    for u in urls:
+        clean = u.strip()
+        if (
+            clean not in ("https://fitgirl-repacks.site", "https://fitgirl-repacks.site/")
+            and "/tag/" not in clean
+            and "/category/" not in clean
+            and "/page/" not in clean
+            and "?s=" not in clean
+        ):
+            return clean
+
+    # Agar indeksda topilmasa, to'g'ridan-to'g'ri o'yinning slug sahifasini qaytaramiz (?s= emas!)
+    return f"https://fitgirl-repacks.site/{slug}/" if slug else "https://fitgirl-repacks.site/"
+
+
 def search_steam_items(query, limit=15):
     encoded = urllib.parse.quote(query)
     url = f"https://store.steampowered.com/api/storesearch/?term={encoded}&l=english&cc=US"
@@ -101,68 +195,6 @@ def fetch_steam_app_details(app_id):
         pass
     STEAM_DETAILS_CACHE[app_id] = None
     return None
-
-
-def find_byxatab_direct_url(title):
-    encoded = urllib.parse.quote(title)
-    search_url = f"https://byxatab.com/index.php?do=search&subaction=search&story={encoded}"
-    try:
-        html = fetch_text(search_url, timeout=5)
-        matches = re.findall(
-            r'href="(https?://byxatab\.com/games/torrent_igry/[^"]+/[\d-]+)"',
-            html
-        )
-        if matches:
-            return matches[0]
-    except Exception:
-        pass
-    return search_url
-
-
-def find_fitgirl_direct_url(title):
-    """Cloudflare blokini aylanib o'tib, FitGirl'dagi aniq o'yin sahifasi havolasini topadi."""
-    slug = slugify(title)
-    query = urllib.parse.quote(f'site:fitgirl-repacks.site "{title}"')
-
-    # 1-usul: Bing RSS qidiruvi orqali indeksdagi aniq maqola havolasini olish
-    try:
-        rss_url = f"https://www.bing.com/search?q={query}&format=rss"
-        xml = fetch_text(rss_url, timeout=5)
-        links = re.findall(r"<link>(https?://fitgirl-repacks\.site/[^<]+)</link>", xml)
-        for link in links:
-            clean = link.strip()
-            # Bosh sahifa, tag, category yoki search (?s=) sahifalarini tashlab o'tamiz
-            if (
-                clean != "https://fitgirl-repacks.site/"
-                and "/tag/" not in clean
-                and "/category/" not in clean
-                and "?s=" not in clean
-                and "/page/" not in clean
-            ):
-                return clean
-    except Exception:
-        pass
-
-    # 2-usul: DuckDuckGo HTML orqali aniq maqola havolasini olish
-    try:
-        ddg_url = f"https://html.duckduckgo.com/html/?q={query}"
-        html = fetch_text(ddg_url, timeout=5)
-        raw_urls = re.findall(r"uddg=([^&\"']+)", html)
-        for enc_u in raw_urls:
-            decoded = urllib.parse.unquote(enc_u)
-            if (
-                decoded.startswith("https://fitgirl-repacks.site/")
-                and decoded != "https://fitgirl-repacks.site/"
-                and "/tag/" not in decoded
-                and "/category/" not in decoded
-                and "?s=" not in decoded
-            ):
-                return decoded
-    except Exception:
-        pass
-
-    # Zaxira sifatida search (?s=) emas, to'g'ridan-to'g'ri o'yin slug sahifasini qaytaramiz
-    return f"https://fitgirl-repacks.site/{slug}/" if slug else "https://fitgirl-repacks.site/"
 
 
 def resolve_all_links(title, steam_app_id=None):
