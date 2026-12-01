@@ -824,6 +824,8 @@
 
     .dl-btn.fitgirl { background: #8b5cf6; }
     .dl-btn.dodi { background: #ef4444; }
+    .dl-btn.igruha { background: #e11d48; }
+    .dl-btn.byrut { background: #d97706; color: #111827; }
     .dl-btn.xatab { background: var(--green); }
     .dl-btn.rutracker { background: #0284c7; }
   </style>
@@ -997,7 +999,7 @@
             <div class="stat-lbl">Katalog o‘yinlari</div>
           </div>
           <div class="stat-box">
-            <div class="stat-val">5 ta</div>
+            <div class="stat-val">7 ta</div>
             <div class="stat-lbl">Ishonchli manba</div>
           </div>
         </div>
@@ -1303,6 +1305,8 @@
           { label: 'Steam', url: steamUrl },
           { label: 'FitGirl Repacks', url: 'https://fitgirl-repacks.site/?s=' + encoded },
           { label: 'DODI Repacks', url: 'https://dodi-repacks.site/?s=' + encoded },
+          { label: 'Torrent Igruha', url: 'https://itorrents-igruha.org/search/' + encoded + '/' },
+          { label: 'ByRutgame', url: 'https://byrutgame.org/index.php?do=search&subaction=search&story=' + encoded },
           { label: 'byXatab', url: 'https://byxatab.com/index.php?do=search&subaction=search&story=' + encoded },
           { label: 'RuTracker', url: 'https://rutracker.org/forum/tracker.php?nm=' + encoded }
         ];
@@ -1353,6 +1357,8 @@
           let cls = 'dl-btn';
           if (lbl.includes('fitgirl')) cls += ' fitgirl';
           else if (lbl.includes('dodi')) cls += ' dodi';
+          else if (lbl.includes('igruha')) cls += ' igruha';
+          else if (lbl.includes('byrut')) cls += ' byrut';
           else if (lbl.includes('xatab')) cls += ' xatab';
           else if (lbl.includes('rutracker')) cls += ' rutracker';
           return '<a class="' + cls + '" href="' + l.url + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(l.label) + '</a>';
