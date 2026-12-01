@@ -446,4 +446,1024 @@
     }
 
     .game-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .game-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap
+    .game-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+
+    .game-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .game-card-meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+    .game-rating { color: var(--accent); font-weight: 700; }
+
+    /* Sahifalar (Tabs) */
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* Asoschilar bo'limi */
+    .founders-wrap { display: flex; flex-direction: column; gap: 14px; }
+    .founder-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .founder-card:hover { border-color: #ffd700; background: var(--surface-2); }
+    .founder-info { display: flex; align-items: center; gap: 12px; }
+    .founder-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffd700, #d97706);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #111;
+      flex-shrink: 0;
+    }
+    .rank-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffd700;
+      margin-bottom: 2px;
+    }
+    .founder-name { font-size: 16px; font-weight: 800; }
+    .founder-role { font-size: 12.5px; color: var(--muted); }
+    .tg-pill {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* 3-qatordagi Gemini Tog'o kartochkasi va qo'lda chizilgan kulib turgan stiker-avatar */
+    .gemini-divider {
+      margin: 8px 0 2px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .gemini-togo-card {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(139, 92, 246, 0.18));
+      border: 1px solid rgba(139, 92, 246, 0.55);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.2);
+    }
+    .gemini-sticker-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #fef9c3;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transform: rotate(-4deg);
+    }
+    .gemini-badge {
+      background: linear-gradient(135deg, #38bdf8, #8b5cf6);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Profil bo'limi (Qorbobo qalpog'i va atrofida Yangi yil chiroqlari) */
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 18px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .avatar-festive-box {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      margin: 14px auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-lights-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 215, 0, 0.5);
+      animation: spinLights 16s linear infinite;
+    }
+
+    .ring-bulb {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      animation: bulbTwinkle 1.2s infinite alternate;
+    }
+    .ring-bulb:nth-child(1) { top: -5px; left: 50%; transform: translateX(-50%); background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+    .ring-bulb:nth-child(2) { top: 16px; right: 10px; background: #10b981; box-shadow: 0 0 10px #10b981; animation-delay: 0.2s; }
+    .ring-bulb:nth-child(3) { top: 50%; right: -5px; transform: translateY(-50%); background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation-delay: 0.4s; }
+    .ring-bulb:nth-child(4) { bottom: 16px; right: 10px; background: #ffd700; box-shadow: 0 0 10px #ffd700; animation-delay: 0.6s; }
+    .ring-bulb:nth-child(5) { bottom: -5px; left: 50%; transform: translateX(-50%); background: #ef4444; box-shadow: 0 0 10px #ef4444; animation-delay: 0.8s; }
+    .ring-bulb:nth-child(6) { bottom: 16px; left: 10px; background: #10b981; box-shadow: 0 0 10px #10b981; animation-delay: 1s; }
+    .ring-bulb:nth-child(7) { top: 50%; left: -5px; transform: translateY(-50%); background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation-delay: 1.2s; }
+    .ring-bulb:nth-child(8) { top: 16px; left: 10px; background: #ffd700; box-shadow: 0 0 10px #ffd700; animation-delay: 1.4s; }
+
+    @keyframes spinLights {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .profile-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ffd700;
+      background: var(--surface-2);
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 800;
+      color: #ffd700;
+    }
+
+    .santa-hat-svg {
+      position: absolute;
+      top: -16px;
+      left: 16px;
+      width: 72px;
+      height: 62px;
+      z-index: 4;
+      transform: rotate(-16deg);
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+    }
+
+    .profile-name { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .profile-username { font-size: 13.5px; color: #ffd700; font-weight: 600; margin-bottom: 14px; }
+    .profile-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat-val { font-size: 18px; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+
+    /* Pastki navigatsiya paneli */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 460px;
+      background: rgba(23, 26, 33, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      z-index: 90;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 14px;
+      border-radius: 12px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .nav-item.active {
+      color: #ffd700;
+      background: rgba(255, 215, 0, 0.12);
+    }
+
+    .nav-icon { font-size: 18px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      position: relative;
+    }
+
+    .modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 5;
+    }
+
+    .modal-cover {
+      width: 100%;
+      max-height: 270px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .screenshots-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .screenshot-item {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .modal-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .modal-desc { font-size: 14px; color: #cbd5e1; margin-bottom: 16px; }
+
+    .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 540px) { .specs-grid { grid-template-columns: 1fr; } }
+
+    .spec-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .spec-card h4 { color: var(--accent); margin-bottom: 6px; font-size: 13px; }
+    .links-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .download-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .dl-btn {
+      flex: 1;
+      min-width: 135px;
+      text-align: center;
+      text-decoration: none;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .dl-btn.fitgirl { background: #8b5cf6; }
+    .dl-btn.dodi { background: #ef4444; }
+    .dl-btn.xatab { background: var(--green); }
+    .dl-btn.rutracker { background: #0284c7; }
+  </style>
+</head>
+<body>
+  <!-- Yuqori Yangi yil chiroqlari -->
+  <div class="xmas-lights" aria-hidden="true">
+    <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+    <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+    <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+    <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+    <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  </div>
+
+  <!-- Qor uchqunlari -->
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+  <div class="container">
+    <header>
+      <div class="logo">🎮 Game<span>Vault</span></div>
+      <button type="button" id="topFoundersBtn" class="gold-founders-btn">
+        <span>👑</span>
+        <span>Asoschilar</span>
+      </button>
+    </header>
+
+    <!-- 1-BO'LIM: BOSH SAHIFA -->
+    <div id="tab-home" class="tab-view active">
+      <!-- Premyera o'yinlar slayd karuseli -->
+      <div class="premiere-section">
+        <div class="premiere-header">
+          <h2>🔥 Steam Premyeralar</h2>
+          <div class="premiere-dots" id="premiereDots"></div>
+        </div>
+        <div class="premiere-track" id="premiereTrack"></div>
+      </div>
+
+      <!-- Qidiruv -->
+      <div class="search-wrapper" id="searchWrapper">
+        <div class="search-box">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Istalgan o'yin nomini yozing (masalan: Far Cry 3, Dying Light...)"
+            autocomplete="off"
+          />
+          <button id="searchBtn" class="search-btn" type="button">Qidirish</button>
+        </div>
+        <div id="suggestionsDropdown" class="suggestions-dropdown"></div>
+      </div>
+
+      <!-- Filtr -->
+      <div class="filter-section">
+        <div class="filter-tags" id="filterTags">
+          <button type="button" class="tag-btn active" data-tag="all">Barchasi</button>
+          <button type="button" class="tag-btn" data-tag="multiplayer">Multiplayer</button>
+          <button type="button" class="tag-btn" data-tag="co-op">Co-op</button>
+          <button type="button" class="tag-btn" data-tag="3d">3D</button>
+          <button type="button" class="tag-btn" data-tag="open-world">Ochiq dunyo</button>
+          <button type="button" class="tag-btn" data-tag="action">Aksion</button>
+          <button type="button" class="tag-btn" data-tag="story">Hikoyali</button>
+          <button type="button" class="tag-btn" data-tag="survival">Survival</button>
+          <button type="button" class="tag-btn" data-tag="horror">Horror</button>
+          <button type="button" class="tag-btn" data-tag="rpg">RPG</button>
+        </div>
+        <div class="filter-reset-row">
+          <button id="resetFiltersBtn" class="reset-filter-btn" type="button">↻ Yangilash</button>
+          <span id="activeFilterText" class="active-filter-label">Filtr: Barchasi</span>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2 id="sectionTitle">Barcha o'yinlar</h2>
+        <span id="gamesCount" class="count-badge">0 ta</span>
+      </div>
+      <div id="gamesGrid" class="games-grid"></div>
+    </div>
+
+    <!-- 2-BO'LIM: ASOSCHILAR -->
+    <div id="tab-founders" class="tab-view">
+      <div class="section-head">
+        <h2>👑 Asoschilar</h2>
+      </div>
+      <div class="founders-wrap">
+        <a class="founder-card" href="https://t.me/W_kkkd" target="_blank" rel="noopener noreferrer">
+          <div class="founder-info">
+            <div class="founder-avatar">W</div>
+            <div>
+              <div class="rank-num">1-ASOSCHI</div>
+              <div class="founder-name">@W_kkkd</div>
+              <div class="founder-role">Loyiha muallifi va bosh asoschi</div>
+            </div>
+          </div>
+          <span class="tg-pill">Telegram ↗</span>
+        </a>
+
+        <a class="founder-card" href="https://t.me/werdoxen" target="_blank" rel="noopener noreferrer">
+          <div class="founder-info">
+            <div class="founder-avatar">W</div>
+            <div>
+              <div class="rank-num">2-ASOSCHI</div>
+              <div class="founder-name">@werdoxen</div>
+              <div class="founder-role">Loyiha hammuallifi</div>
+            </div>
+          </div>
+          <span class="tg-pill">Telegram ↗</span>
+        </a>
+
+        <div class="gemini-divider">3-qator • AI hamkor</div>
+        <div class="gemini-togo-card">
+          <div class="founder-info">
+            <div class="gemini-sticker-avatar" title="Gemini Tog'o">
+              <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="33" r="24" fill="#fde047" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <ellipse cx="18" cy="37" rx="4" ry="2.5" fill="#fb7185" opacity="0.75"/>
+                <ellipse cx="46" cy="37" rx="4" ry="2.5" fill="#fb7185" opacity="0.75"/>
+                <path d="M18 22 Q23 18 27 22" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M37 22 Q41 18 46 22" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M19 28 Q23 23 27 28" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M37 28 Q41 23 45 28" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M21 36 Q32 49 43 36 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M51 9 L53 14 L58 16 L53 18 L51 23 L49 18 L44 16 L49 14 Z" fill="#38bdf8" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="founder-name">Gemini Tog‘o</div>
+              <div class="founder-role">Katalog tizimi, Steam integratsiyasi va kod ustasi</div>
+            </div>
+          </div>
+          <span class="gemini-badge">AI Tog‘o</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3-BO'LIM: PROFIL -->
+    <div id="tab-profile" class="tab-view">
+      <div class="profile-card">
+        <div class="avatar-festive-box">
+          <div class="avatar-lights-ring">
+            <span class="ring-bulb"></span>
+            <span class="ring-bulb"></span>
+            <span class="ring-bulb"></span>
+            <span class="ring-bulb"></span>
+            <span class="ring-bulb"></span>
+            <span class="ring-bulb"></span>
+            <span class="ring-bulb"></span>
+            <span class="ring-bulb"></span>
+          </div>
+
+          <svg class="santa-hat-svg" viewBox="0 0 120 100" fill="none">
+            <path d="M22 72 C24 34, 58 14, 96 28 C82 36, 78 52, 82 72 Z" fill="#dc2626" />
+            <path d="M22 72 C35 45, 62 28, 96 28 C85 33, 78 44, 77 56 C58 50, 38 56, 22 72 Z" fill="#ef4444" />
+            <circle cx="101" cy="30" r="11" fill="#ffffff" />
+            <rect x="14" y="65" width="76" height="17" rx="8.5" fill="#ffffff" />
+          </svg>
+
+          <div id="profileAvatarSlot" class="profile-avatar">🎮</div>
+        </div>
+
+        <div class="profile-name" id="profileFullName">GameVault Foydalanuvchisi</div>
+        <div class="profile-username" id="profileUsername">@gamer_uz</div>
+
+        <div class="profile-stats">
+          <div class="stat-box">
+            <div class="stat-val" id="statCatalogCount">100+</div>
+            <div class="stat-lbl">Katalog o‘yinlari</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">5 ta</div>
+            <div class="stat-lbl">Ishonchli manba</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pastki navigatsiya paneli -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" data-tab="home">
+      <span class="nav-icon">🏠</span>
+      <span>Bosh sahifa</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="founders">
+      <span class="nav-icon">👑</span>
+      <span>Asoschilar</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="profile">
+      <span class="nav-icon">🎅</span>
+      <span>Profil</span>
+    </button>
+  </nav>
+
+  <div id="gameModal" class="modal-backdrop">
+    <div class="modal-box" id="modalContent"></div>
+  </div>
+
+  <script>
+    (function () {
+      let allGames = [];
+      let currentDisplayedGames = [];
+      let premiereList = [];
+      let premiereIndex = 0;
+      let premiereTimer = null;
+      const selectedTags = new Set();
+      let suggestTimer = null;
+
+      const premiereTrack = document.getElementById('premiereTrack');
+      const premiereDots = document.getElementById('premiereDots');
+      const searchInput = document.getElementById('searchInput');
+      const searchBtn = document.getElementById('searchBtn');
+      const suggestionsDropdown = document.getElementById('suggestionsDropdown');
+      const filterTagsContainer = document.getElementById('filterTags');
+      const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+      const activeFilterText = document.getElementById('activeFilterText');
+      const sectionTitle = document.getElementById('sectionTitle');
+      const gamesCount = document.getElementById('gamesCount');
+      const gamesGrid = document.getElementById('gamesGrid');
+      const gameModal = document.getElementById('gameModal');
+      const modalContent = document.getElementById('modalContent');
+      const topFoundersBtn = document.getElementById('topFoundersBtn');
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function initSnowEffect() {
+        const snowLayer = document.getElementById('snowLayer');
+        if (!snowLayer) return;
+        const flakes = ['❄', '❅', '•'];
+        let html = '';
+        for (let i = 0; i < 16; i++) {
+          const left = Math.round((i / 16) * 100);
+          const dur = (7 + (i % 6) * 1.8).toFixed(1);
+          const delay = ((i * 0.7) % 6).toFixed(1);
+          const size = 9 + (i % 4) * 2;
+          html += '<span class="snowflake" style="left:' + left + '%;animation-duration:' + dur + 's;animation-delay:' + delay + 's;font-size:' + size + 'px;">' + flakes[i % flakes.length] + '</span>';
+        }
+        snowLayer.innerHTML = html;
+      }
+
+      function initTelegramProfile() {
+        try {
+          const tg = window.Telegram && window.Telegram.WebApp;
+          if (!tg) return;
+          tg.ready();
+          tg.expand();
+          const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+          if (user) {
+            const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Foydalanuvchi';
+            document.getElementById('profileFullName').textContent = fullName;
+            document.getElementById('profileUsername').textContent = user.username ? ('@' + user.username) : ('ID: ' + user.id);
+            const avatarSlot = document.getElementById('profileAvatarSlot');
+            if (avatarSlot) {
+              if (user.photo_url) {
+                avatarSlot.outerHTML = '<img id="profileAvatarSlot" class="profile-avatar" src="' + user.photo_url + '" alt="">';
+              } else {
+                avatarSlot.textContent = fullName.charAt(0).toUpperCase();
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      function switchTab(target) {
+        document.querySelectorAll('.nav-item').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.tab === target);
+        });
+        document.querySelectorAll('.tab-view').forEach(function (v) {
+          v.classList.remove('active');
+        });
+        const targetEl = document.getElementById('tab-' + target);
+        if (targetEl) targetEl.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      if (topFoundersBtn) {
+        topFoundersBtn.addEventListener('click', function () {
+          switchTab('founders');
+        });
+      }
+
+      document.querySelectorAll('.nav-item').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      async function loadPremieres() {
+        try {
+          const res = await fetch('/api/premieres');
+          if (!res.ok) return;
+          premiereList = await res.json();
+          renderPremieres();
+        } catch (e) {}
+      }
+
+      function renderPremieres() {
+        if (!Array.isArray(premiereList) || !premiereList.length) return;
+        premiereTrack.innerHTML = premiereList.map(function (p, idx) {
+          return (
+            '<div class="premiere-card" data-pindex="' + idx + '">' +
+              '<img src="' + p.cover + '" alt="' + escapeHtml(p.title) + '" loading="lazy">' +
+              '<div class="premiere-overlay">' +
+                '<span class="premiere-tag">🔥 ' + escapeHtml(p.badge || 'PREMYERA') + '</span>' +
+                '<div class="premiere-bottom">' +
+                  '<div>' +
+                    '<div class="premiere-title">' + escapeHtml(p.title) + '</div>' +
+                    '<div class="premiere-sub">' + escapeHtml(p.subtitle || 'Steam premyera') + '</div>' +
+                  '</div>' +
+                  '<span class="premiere-cta">Ko‘rish</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        premiereDots.innerHTML = premiereList.map(function (_, idx) {
+          return '<span class="premiere-dot ' + (idx === 0 ? 'active' : '') + '"></span>';
+        }).join('');
+
+        clearInterval(premiereTimer);
+        premiereTimer = setInterval(function () {
+          if (!premiereList.length) return;
+          premiereIndex = (premiereIndex + 1) % premiereList.length;
+          const card = premiereTrack.children[premiereIndex];
+          if (card) {
+            premiereTrack.scrollTo({ left: card.offsetLeft - 16, behavior: 'smooth' });
+            const dots = premiereDots.querySelectorAll('.premiere-dot');
+            dots.forEach(function (d, i) {
+              d.classList.toggle('active', i === premiereIndex);
+            });
+          }
+        }, 3600);
+      }
+
+      premiereTrack.addEventListener('click', function (e) {
+        const card = e.target.closest('.premiere-card');
+        if (!card) return;
+        const idx = Number(card.dataset.pindex);
+        if (premiereList[idx]) {
+          openGameModal(premiereList[idx]);
+        }
+      });
+
+      function updateFilterButtonsUI() {
+        const buttons = filterTagsContainer.querySelectorAll('.tag-btn');
+        buttons.forEach(function (btn) {
+          const tag = btn.dataset.tag;
+          if (tag === 'all') {
+            btn.classList.toggle('active', selectedTags.size === 0);
+          } else {
+            btn.classList.toggle('active', selectedTags.has(tag));
+          }
+        });
+
+        activeFilterText.textContent = selectedTags.size === 0
+          ? 'Filtr: Barchasi'
+          : 'Filtr: ' + Array.from(selectedTags).join(', ');
+      }
+
+      async function applyFilters() {
+        updateFilterButtonsUI();
+
+        if (selectedTags.size === 0) {
+          sectionTitle.textContent = "Barcha o'yinlar";
+          renderGames(allGames);
+          return;
+        }
+
+        const tagsParam = Array.from(selectedTags).join(',');
+        sectionTitle.textContent = 'Filtr bo‘yicha o‘yinlar (' + tagsParam + ')';
+        gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">O‘yinlar yuklanmoqda...</p>';
+
+        try {
+          const res = await fetch('/api/filter?tags=' + encodeURIComponent(tagsParam));
+          const filtered = await res.json();
+          if (Array.isArray(filtered) && filtered.length > 0) {
+            renderGames(filtered);
+            return;
+          }
+        } catch (e) {}
+
+        const fallback = allGames.filter(function (g) {
+          const gTags = (g.tags || []).map(function (t) { return t.toLowerCase(); });
+          return Array.from(selectedTags).some(function (t) { return gTags.includes(t.toLowerCase()); });
+        });
+        renderGames(fallback);
+      }
+
+      function renderGames(list) {
+        currentDisplayedGames = Array.isArray(list) ? list : [];
+        gamesCount.textContent = currentDisplayedGames.length + ' ta';
+
+        if (!currentDisplayedGames.length) {
+          gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">Mos o‘yin topilmadi.</p>';
+          return;
+        }
+
+        gamesGrid.innerHTML = currentDisplayedGames.map(function (game, idx) {
+          const hasCover = game.cover && game.cover.trim() !== '';
+          const thumbHtml = hasCover
+            ? '<div class="game-thumb-wrap"><img src="' + game.cover + '" alt="' + escapeHtml(game.title) + '" loading="lazy" onerror="this.parentElement.style.display=\'none\'"></div>'
+            : '';
+
+          const ratingHtml = game.rating && game.rating !== '—'
+            ? '<span class="game-rating">★ ' + escapeHtml(game.rating) + '</span>'
+            : '';
+
+          return (
+            '<div class="game-card" data-index="' + idx + '">' +
+              thumbHtml +
+              '<div class="game-card-body">' +
+                '<div class="game-card-title">' + escapeHtml(game.title) + '</div>' +
+                '<div class="game-card-meta">' +
+                  '<span>' + escapeHtml(game.size || "Ochib ko'ring") + '</span>' +
+                  ratingHtml +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function buildFallbackLinks(game) {
+        const title = game.title || '';
+        const encoded = encodeURIComponent(title);
+        let steamUrl = 'https://store.steampowered.com/search/?term=' + encoded;
+        if (game.steam_app_id) {
+          steamUrl = 'https://store.steampowered.com/app/' + game.steam_app_id + '/';
+        }
+        return [
+          { label: 'Steam', url: steamUrl },
+          { label: 'FitGirl Repacks', url: 'https://fitgirl-repacks.site/?s=' + encoded },
+          { label: 'DODI Repacks', url: 'https://dodi-repacks.site/?s=' + encoded },
+          { label: 'byXatab', url: 'https://byxatab.com/index.php?do=search&subaction=search&story=' + encoded },
+          { label: 'RuTracker', url: 'https://rutracker.org/forum/tracker.php?nm=' + encoded }
+        ];
+      }
+
+      async function openGameModal(baseGame) {
+        renderModalContent(baseGame, true);
+        gameModal.classList.add('open');
+
+        try {
+          const params = new URLSearchParams({
+            title: baseGame.title || '',
+            id: baseGame.id || '',
+            app_id: baseGame.steam_app_id ? String(baseGame.steam_app_id) : ''
+          });
+          const res = await fetch('/api/game-details?' + params.toString());
+          const fullGame = await res.json();
+          renderModalContent(fullGame, false);
+        } catch (e) {
+          renderModalContent(baseGame, false);
+        }
+      }
+
+      function renderModalContent(game, isLoading) {
+        const hasCover = game.cover && game.cover.trim() !== '';
+        const coverHtml = hasCover
+          ? '<img id="modalMainCover" class="modal-cover" src="' + game.cover + '" alt="' + escapeHtml(game.title) + '" onerror="this.style.display=\'none\'">'
+          : '';
+
+        const shots = (game.screenshots || []).filter(function (s) { return s && s.trim() !== ''; }).slice(0, 5);
+        const shotsHtml = shots.length
+          ? '<div class="screenshots-row">' +
+              shots.map(function (src) {
+                return '<img class="screenshot-item" src="' + src + '" alt="" onerror="this.style.display=\'none\'" data-shot="' + src + '">';
+              }).join('') +
+            '</div>'
+          : (isLoading ? '<p style="color:#94a3b8; font-size:12px; margin-bottom:10px;">O‘yindan kadrlar va ma’lumotlar yuklanmoqda...</p>' : '');
+
+        const ratingBadge = game.rating && game.rating !== '—'
+          ? ' • Baho: <span style="color:#f59e0b;font-weight:700;">★ ' + escapeHtml(game.rating) + '</span>'
+          : '';
+        const minSpecs = game.min_specs || {};
+        const maxSpecs = game.max_specs || {};
+        const links = (game.links && game.links.length) ? game.links : buildFallbackLinks(game);
+
+        const linksHtml = links.map(function (l) {
+          const lbl = (l.label || '').toLowerCase();
+          let cls = 'dl-btn';
+          if (lbl.includes('fitgirl')) cls += ' fitgirl';
+          else if (lbl.includes('dodi')) cls += ' dodi';
+          else if (lbl.includes('xatab')) cls += ' xatab';
+          else if (lbl.includes('rutracker')) cls += ' rutracker';
+          return '<a class="' + cls + '" href="' + l.url + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(l.label) + '</a>';
+        }).join('');
+
+        modalContent.innerHTML =
+          '<button type="button" class="modal-close" id="modalCloseBtn">✕</button>' +
+          coverHtml +
+          shotsHtml +
+          '<h3 class="modal-title">' + escapeHtml(game.title) + '</h3>' +
+          '<div class="modal-sub">Chiqarilgan sana: ' + escapeHtml(game.release_date || '—') + ' • Hajmi: ' + escapeHtml(game.size || "Hali e'lon qilinmagan") + ratingBadge + '</div>' +
+          '<p class="modal-desc">' + escapeHtml(game.description || '') + '</p>' +
+          '<div class="specs-grid">' +
+            '<div class="spec-card">' +
+              '<h4>Minimal setup</h4>' +
+              '<div>CPU: ' + escapeHtml(minSpecs.cpu || '—') + '</div>' +
+              '<div>GPU: ' + escapeHtml(minSpecs.gpu || '—') + '</div>' +
+              '<div>RAM: ' + escapeHtml(minSpecs.ram || '—') + '</div>' +
+            '</div>' +
+            '<div class="spec-card">' +
+              '<h4>Tavsiya etilgan setup</h4>' +
+              '<div>CPU: ' + escapeHtml(maxSpecs.cpu || '—') + '</div>' +
+              '<div>GPU: ' + escapeHtml(maxSpecs.gpu || '—') + '</div>' +
+              '<div>RAM: ' + escapeHtml(maxSpecs.ram || '—') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="links-title">Ishonchli manbalardan yuklab olish:</div>' +
+          '<div class="download-links">' + linksHtml + '</div>';
+
+        const closeBtn = document.getElementById('modalCloseBtn');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', closeGameModal);
+        }
+        modalContent.querySelectorAll('.screenshot-item').forEach(function (img) {
+          img.addEventListener('click', function () {
+            const mainImg = document.getElementById('modalMainCover');
+            if (mainImg) {
+              mainImg.src = img.dataset.shot;
+              mainImg.style.display = 'block';
+            }
+          });
+        });
+      }
+
+      function closeGameModal() {
+        gameModal.classList.remove('open');
+      }
+
+      async function performSearch(queryText, chosenAppId) {
+        const q = (queryText !== undefined ? queryText : searchInput.value).trim();
+        suggestionsDropdown.classList.remove('open');
+
+        if (!q) {
+          applyFilters();
+          return;
+        }
+
+        sectionTitle.textContent = '"' + q + '" bo‘yicha natija';
+        gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">Qidirilmoqda...</p>';
+
+        try {
+          const res = await fetch('/api/search?q=' + encodeURIComponent(q));
+          const results = await res.json();
+          renderGames(results);
+          if (results.length > 0 && (chosenAppId || results[0].title.toLowerCase() === q.toLowerCase())) {
+            openGameModal(results[0]);
+          }
+        } catch (e) {
+          gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">Qidiruvda xatolik yuz berdi.</p>';
+        }
+      }
+
+      searchInput.addEventListener('input', function () {
+        clearTimeout(suggestTimer);
+        const q = searchInput.value.trim();
+        if (q.length < 2) {
+          suggestionsDropdown.classList.remove('open');
+          suggestionsDropdown.innerHTML = '';
+          return;
+        }
+
+        suggestTimer = setTimeout(async function () {
+          try {
+            const res = await fetch('/api/suggest?q=' + encodeURIComponent(q));
+            const items = await res.json();
+            if (!items.length) {
+              suggestionsDropdown.classList.remove('open');
+              return;
+            }
+
+            suggestionsDropdown.innerHTML = items.map(function (item) {
+              const imgTag = item.cover
+                ? '<img class="suggestion-thumb" src="' + item.cover + '" alt="" onerror="this.style.display=\'none\'">'
+                : '';
+              return (
+                '<div class="suggestion-item" data-title="' + escapeHtml(item.title) + '" data-appid="' + (item.app_id || '') + '">' +
+                  imgTag +
+                  '<span class="suggestion-title">' + escapeHtml(item.title) + '</span>' +
+                '</div>'
+              );
+            }).join('');
+            suggestionsDropdown.classList.add('open');
+          } catch (e) {
+            suggestionsDropdown.classList.remove('open');
+          }
+        }, 220);
+      });
+
+      suggestionsDropdown.addEventListener('click', function (e) {
+        const item = e.target.closest('.suggestion-item');
+        if (!item) return;
+        const chosenTitle = item.dataset.title;
+        const appId = item.dataset.appid || null;
+        searchInput.value = chosenTitle;
+        suggestionsDropdown.classList.remove('open');
+        performSearch(chosenTitle, appId);
+      });
+
+      document.addEventListener('click', function (e) {
+        const wrapper = document.getElementById('searchWrapper');
+        if (wrapper && !wrapper.contains(e.target)) {
+          suggestionsDropdown.classList.remove('open');
+        }
+      });
+
+      searchBtn.addEventListener('click', function () { performSearch(); });
+      searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') performSearch();
+      });
+
+      filterTagsContainer.addEventListener('click', function (e) {
+        const btn = e.target.closest('.tag-btn');
+        if (!btn) return;
+        const tag = btn.dataset.tag;
+        if (tag === 'all') {
+          selectedTags.clear();
+        } else {
+          selectedTags.add(tag);
+        }
+        applyFilters();
+      });
+
+      resetFiltersBtn.addEventListener('click', function () {
+        selectedTags.clear();
+        searchInput.value = '';
+        suggestionsDropdown.classList.remove('open');
+        applyFilters();
+      });
+
+      gamesGrid.addEventListener('click', function (e) {
+        const card = e.target.closest('.game-card');
+        if (!card) return;
+        const idx = Number(card.dataset.index);
+        if (currentDisplayedGames[idx]) {
+          openGameModal(currentDisplayedGames[idx]);
+        }
+      });
+
+      gameModal.addEventListener('click', function (e) {
+        if (e.target === gameModal) closeGameModal();
+      });
+
+      async function init() {
+        initSnowEffect();
+        initTelegramProfile();
+        loadPremieres();
+        try {
+          const res = await fetch('/api/games');
+          allGames = await res.json();
+          const statEl = document.getElementById('statCatalogCount');
+          if (statEl) statEl.textContent = allGames.length + '+';
+          applyFilters();
+        } catch (e) {
+          gamesGrid.innerHTML = '<p style="color:#94a3b8;">O‘yinlarni yuklashda xatolik yuz berdi.</p>';
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
