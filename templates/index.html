@@ -75,7 +75,7 @@
       100% { opacity: 1; transform: scale(1.1); }
     }
 
-    /* Mayin Yangi yil qor uchqunlari (orqa fonda, tugmalarni to'smaydi) */
+    /* Mayin Yangi yil qor uchqunlari */
     .snow-layer {
       position: fixed;
       inset: 0;
@@ -225,7 +225,7 @@
       overflow: hidden;
       scroll-snap-align: start;
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
       cursor: pointer;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     }
@@ -247,7 +247,7 @@
     .premiere-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(15, 17, 21, 0.1) 20%, rgba(15, 17, 21, 0.92) 100%);
+      background: linear-gradient(180deg, rgba(15, 17, 21, 0.12) 20%, rgba(15, 17, 21, 0.92) 100%);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -557,7 +557,7 @@
       white-space: nowrap;
     }
 
-    /* Profil bo'limi (Qorbobo qalpog'i va atrofida Yangi yil chiroqlari) */
+    /* Profil bo'limi */
     .profile-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1100,9 +1100,12 @@
       function renderPremieres() {
         if (!Array.isArray(premiereList) || !premiereList.length) return;
         premiereTrack.innerHTML = premiereList.map(function (p, idx) {
+          const fallbackImg = p.steam_app_id
+            ? 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + p.steam_app_id + '/header.jpg'
+            : '';
           return (
             '<div class="premiere-card" data-pindex="' + idx + '">' +
-              '<img src="' + p.cover + '" alt="' + escapeHtml(p.title) + '" loading="lazy">' +
+              '<img src="' + p.cover + '" alt="" loading="lazy" data-fallback="' + fallbackImg + '" onerror="if(this.dataset.fallback && !this.dataset.tried){this.dataset.tried=\'1\';this.src=this.dataset.fallback;}else{this.style.display=\'none\';}">' +
               '<div class="premiere-overlay">' +
                 '<span class="premiere-tag">🔥 ' + escapeHtml(p.badge || 'PREMYERA') + '</span>' +
                 '<div class="premiere-bottom">' +
