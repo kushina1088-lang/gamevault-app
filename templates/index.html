@@ -18,11 +18,7 @@
       --green: #10b981;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background: var(--bg);
@@ -32,11 +28,7 @@
       padding-bottom: 48px;
     }
 
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 18px 16px;
-    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 18px 16px; }
 
     header {
       display: flex;
@@ -57,21 +49,10 @@
       gap: 8px;
     }
 
-    .logo span {
-      color: var(--accent);
-    }
+    .logo span { color: var(--accent); }
 
-    /* Search & Autocomplete */
-    .search-wrapper {
-      position: relative;
-      width: 100%;
-      margin-bottom: 16px;
-    }
-
-    .search-box {
-      display: flex;
-      gap: 8px;
-    }
+    .search-wrapper { position: relative; width: 100%; margin-bottom: 16px; }
+    .search-box { display: flex; gap: 8px; }
 
     .search-input {
       flex: 1;
@@ -85,9 +66,7 @@
       transition: border-color 0.2s;
     }
 
-    .search-input:focus {
-      border-color: var(--accent);
-    }
+    .search-input:focus { border-color: var(--accent); }
 
     .search-btn {
       background: var(--accent);
@@ -98,12 +77,9 @@
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
-      transition: background 0.2s;
     }
 
-    .search-btn:hover {
-      background: var(--accent-hover);
-    }
+    .search-btn:hover { background: var(--accent-hover); }
 
     .suggestions-dropdown {
       position: absolute;
@@ -119,9 +95,7 @@
       display: none;
     }
 
-    .suggestions-dropdown.open {
-      display: block;
-    }
+    .suggestions-dropdown.open { display: block; }
 
     .suggestion-item {
       display: flex;
@@ -130,16 +104,9 @@
       padding: 10px 14px;
       cursor: pointer;
       border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-      transition: background 0.15s;
     }
 
-    .suggestion-item:last-child {
-      border-bottom: none;
-    }
-
-    .suggestion-item:hover {
-      background: var(--surface-2);
-    }
+    .suggestion-item:hover { background: var(--surface-2); }
 
     .suggestion-thumb {
       width: 34px;
@@ -150,22 +117,10 @@
       background: var(--surface-2);
     }
 
-    .suggestion-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-    }
+    .suggestion-title { font-size: 14px; font-weight: 600; color: var(--text); }
 
-    /* Filters + Small Reset Button below */
-    .filter-section {
-      margin-bottom: 20px;
-    }
-
-    .filter-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .filter-section { margin-bottom: 20px; }
+    .filter-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .tag-btn {
       background: var(--surface);
@@ -176,20 +131,11 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.18s;
       user-select: none;
     }
 
-    .tag-btn:hover {
-      border-color: var(--accent);
-      color: var(--text);
-    }
-
-    .tag-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #111827;
-    }
+    .tag-btn:hover { border-color: var(--accent); color: var(--text); }
+    .tag-btn.active { background: var(--accent); border-color: var(--accent); color: #111827; }
 
     .filter-reset-row {
       margin-top: 10px;
@@ -208,23 +154,11 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.18s;
     }
 
-    .reset-filter-btn:hover {
-      background: var(--accent);
-      color: #111;
-    }
+    .reset-filter-btn:hover { background: var(--accent); color: #111; }
+    .active-filter-label { font-size: 12px; color: var(--muted); }
 
-    .active-filter-label {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    /* Section Header */
     .section-head {
       display: flex;
       align-items: center;
@@ -232,17 +166,9 @@
       margin-bottom: 12px;
     }
 
-    .section-head h2 {
-      font-size: 17px;
-      font-weight: 700;
-    }
+    .section-head h2 { font-size: 17px; font-weight: 700; }
+    .count-badge { font-size: 13px; color: var(--muted); }
 
-    .count-badge {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* Compact 3:4 Left Thumb + Right Title Cards */
     .games-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -251,9 +177,7 @@
       user-select: none;
     }
 
-    .games-grid.dragging {
-      cursor: grabbing;
-    }
+    .games-grid.dragging { cursor: grabbing; }
 
     .game-card {
       display: flex;
@@ -282,12 +206,7 @@
       background: var(--surface-2);
     }
 
-    .game-thumb-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .game-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .game-card-body {
       flex: 1;
@@ -309,20 +228,9 @@
       -webkit-box-orient: vertical;
     }
 
-    .game-card-meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .game-card-meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+    .game-rating { color: var(--accent); font-weight: 700; }
 
-    .game-rating {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -334,9 +242,7 @@
       z-index: 100;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-box {
       background: var(--surface);
@@ -374,7 +280,6 @@
       display: block;
     }
 
-    /* 4-5 Screenshots Gallery under cover */
     .screenshots-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
@@ -389,44 +294,16 @@
       border-radius: 8px;
       border: 1px solid var(--border);
       cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s;
     }
 
-    .screenshot-item:hover {
-      transform: scale(1.03);
-      border-color: var(--accent);
-    }
+    .screenshot-item:hover { border-color: var(--accent); }
 
-    .modal-title {
-      font-size: 22px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
+    .modal-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .modal-desc { font-size: 14px; color: #cbd5e1; margin-bottom: 16px; }
 
-    .modal-sub {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .modal-desc {
-      font-size: 14px;
-      color: #cbd5e1;
-      margin-bottom: 16px;
-    }
-
-    .specs-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 540px) {
-      .specs-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 540px) { .specs-grid { grid-template-columns: 1fr; } }
 
     .spec-card {
       background: var(--surface-2);
@@ -436,23 +313,9 @@
       font-size: 12.5px;
     }
 
-    .spec-card h4 {
-      color: var(--accent);
-      margin-bottom: 6px;
-      font-size: 13px;
-    }
-
-    .links-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .download-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .spec-card h4 { color: var(--accent); margin-bottom: 6px; font-size: 13px; }
+    .links-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .download-links { display: flex; flex-wrap: wrap; gap: 10px; }
 
     .dl-btn {
       flex: 1;
@@ -465,20 +328,10 @@
       font-size: 13.5px;
       padding: 11px 14px;
       border-radius: 10px;
-      transition: opacity 0.18s;
     }
 
-    .dl-btn:hover {
-      opacity: 0.9;
-    }
-
-    .dl-btn.fitgirl {
-      background: #8b5cf6;
-    }
-
-    .dl-btn.xatab {
-      background: var(--green);
-    }
+    .dl-btn.fitgirl { background: #8b5cf6; }
+    .dl-btn.xatab { background: var(--green); }
   </style>
 </head>
 <body>
@@ -487,14 +340,13 @@
       <div class="logo">🎮 Game<span>Vault</span></div>
     </header>
 
-    <!-- Qidiruv va pastida taxminiy tavsiyalar -->
     <div class="search-wrapper" id="searchWrapper">
       <div class="search-box">
         <input
           type="text"
           id="searchInput"
           class="search-input"
-          placeholder="O'yin nomini yozing (masalan: Left 4 Dead 2, Far Cry 3...)"
+          placeholder="Istalgan o'yin nomini yozing (masalan: Far Cry 3, Dying Light...)"
           autocomplete="off"
         />
         <button id="searchBtn" class="search-btn">Qidirish</button>
@@ -502,7 +354,6 @@
       <div id="suggestionsDropdown" class="suggestions-dropdown"></div>
     </div>
 
-    <!-- Filtrlar va pastida kichik Yangilash tugmasi -->
     <div class="filter-section">
       <div class="filter-tags" id="filterTags">
         <button class="tag-btn active" data-tag="all">Barchasi</button>
@@ -517,14 +368,11 @@
         <button class="tag-btn" data-tag="rpg">RPG</button>
       </div>
       <div class="filter-reset-row">
-        <button id="resetFiltersBtn" class="reset-filter-btn" type="button">
-          ↻ Yangilash
-        </button>
+        <button id="resetFiltersBtn" class="reset-filter-btn" type="button">↻ Yangilash</button>
         <span id="activeFilterText" class="active-filter-label">Filtr: Barchasi</span>
       </div>
     </div>
 
-    <!-- Natijalar -->
     <div class="section-head">
       <h2 id="sectionTitle">Barcha o'yinlar</h2>
       <span id="gamesCount" class="count-badge">0 ta</span>
@@ -532,7 +380,6 @@
     <div id="gamesGrid" class="games-grid"></div>
   </div>
 
-  <!-- O'yin ichki oynasi -->
   <div id="gameModal" class="modal-backdrop">
     <div class="modal-box" id="modalContent"></div>
   </div>
@@ -578,25 +425,31 @@
         }
       });
 
-      if (selectedTags.size === 0) {
-        activeFilterText.textContent = 'Filtr: Barchasi';
-      } else {
-        activeFilterText.textContent = 'Filtr: ' + Array.from(selectedTags).join(', ');
-      }
+      activeFilterText.textContent = selectedTags.size === 0
+        ? 'Filtr: Barchasi'
+        : 'Filtr: ' + Array.from(selectedTags).join(', ');
     }
 
-    function applyFilters() {
+    async function applyFilters() {
       updateFilterButtonsUI();
-      const filtered = allGames.filter(game => {
-        if (selectedTags.size === 0) return true;
-        const gameTags = (game.tags || []).map(t => t.toLowerCase());
-        return Array.from(selectedTags).every(t => gameTags.includes(t.toLowerCase()));
-      });
 
-      sectionTitle.textContent = selectedTags.size === 0
-        ? "Barcha o'yinlar"
-        : `Tanlangan filtr bo'yicha o'yinlar`;
-      renderGames(filtered);
+      if (selectedTags.size === 0) {
+        sectionTitle.textContent = "Barcha o'yinlar";
+        renderGames(allGames);
+        return;
+      }
+
+      const tagsParam = Array.from(selectedTags).join(',');
+      sectionTitle.textContent = `Filtr bo‘yicha o‘yinlar (${tagsParam})`;
+      gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">Mos o‘yinlar qidirilmoqda...</p>';
+
+      try {
+        const res = await fetch(`/api/filter?tags=${encodeURIComponent(tagsParam)}`);
+        const filtered = await res.json();
+        renderGames(filtered);
+      } catch (e) {
+        gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">Filtrlashda xatolik yuz berdi.</p>';
+      }
     }
 
     function renderGames(list) {
@@ -633,7 +486,43 @@
       }).join('');
     }
 
-    function openGameModal(game) {
+    function buildFallbackLinks(game) {
+      const title = game.title || '';
+      const encoded = encodeURIComponent(title);
+      const slug = title.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
+      let steamUrl = `https://store.steampowered.com/search/?term=${encoded}`;
+      if (game.steam_app_id) {
+        steamUrl = `https://store.steampowered.com/app/${game.steam_app_id}/`;
+      } else if (game.cover) {
+        const m = game.cover.match(/\/apps\/(\d+)\//);
+        if (m) steamUrl = `https://store.steampowered.com/app/${m[1]}/`;
+      }
+      return [
+        { label: 'Steam', url: steamUrl },
+        { label: 'FitGirl Repacks', url: `https://fitgirl-repacks.site/${slug}/` },
+        { label: 'byXatab', url: `https://byxatab.com/index.php?do=search&subaction=search&story=${encoded}` }
+      ];
+    }
+
+    async function openGameModal(baseGame) {
+      renderModalContent(baseGame, true);
+      gameModal.classList.add('open');
+
+      try {
+        const params = new URLSearchParams({
+          title: baseGame.title || '',
+          id: baseGame.id || '',
+          app_id: baseGame.steam_app_id ? String(baseGame.steam_app_id) : ''
+        });
+        const res = await fetch(`/api/game-details?${params.toString()}`);
+        const fullGame = await res.json();
+        renderModalContent(fullGame, false);
+      } catch (e) {
+        renderModalContent(baseGame, false);
+      }
+    }
+
+    function renderModalContent(game, isLoading) {
       const hasCover = game.cover && game.cover.trim() !== '';
       const coverHtml = hasCover
         ? `<img id="modalMainCover" class="modal-cover" src="${game.cover}" alt="${escapeHtml(game.title)}" onerror="this.style.display='none'">`
@@ -642,13 +531,13 @@
       const shots = (game.screenshots || []).filter(s => s && s.trim() !== '').slice(0, 5);
       const shotsHtml = shots.length
         ? `<div class="screenshots-row">
-            ${shots.map(src => `<img class="screenshot-item" src="${src}" alt="Kadr" onclick="swapMainCover('${src}')">`).join('')}
+            ${shots.map(src => `<img class="screenshot-item" src="${src}" alt="" onerror="this.style.display='none'" onclick="swapMainCover('${src}')">`).join('')}
            </div>`
-        : '';
+        : (isLoading ? '<p style="color:#94a3b8; font-size:12px; margin-bottom:10px;">O‘yindan kadrlar yuklanmoqda...</p>' : '');
 
       const minSpecs = game.min_specs || {};
       const maxSpecs = game.max_specs || {};
-      const links = game.links || [];
+      const links = (game.links && game.links.length) ? game.links : buildFallbackLinks(game);
 
       const linksHtml = links.map(l => {
         const lbl = (l.label || '').toLowerCase();
@@ -682,8 +571,6 @@
         <div class="links-title">To‘g‘ridan-to‘g‘ri o‘yin sahifasidan yuklab olish:</div>
         <div class="download-links">${linksHtml}</div>
       `;
-
-      gameModal.classList.add('open');
     }
 
     function swapMainCover(src) {
@@ -694,11 +581,9 @@
       }
     }
 
-    function closeGameModal() {
-      gameModal.classList.remove('open');
-    }
+    function closeGameModal() { gameModal.classList.remove('open'); }
 
-    async function performSearch(queryText) {
+    async function performSearch(queryText, chosenAppId = null) {
       const q = (queryText !== undefined ? queryText : searchInput.value).trim();
       suggestionsDropdown.classList.remove('open');
 
@@ -708,21 +593,20 @@
       }
 
       sectionTitle.textContent = `"${q}" bo‘yicha natija`;
-      gamesGrid.innerHTML = '<p style="color:#94a3b8;">Qidirilmoqda...</p>';
+      gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">Qidirilmoqda...</p>';
 
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
         const results = await res.json();
         renderGames(results);
-        if (results.length > 0 && results[0].title.toLowerCase() === q.toLowerCase()) {
+        if (results.length > 0 && (chosenAppId || results[0].title.toLowerCase() === q.toLowerCase())) {
           openGameModal(results[0]);
         }
       } catch (e) {
-        gamesGrid.innerHTML = '<p style="color:#94a3b8;">Qidiruvda xatolik yuz berdi.</p>';
+        gamesGrid.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1;">Qidiruvda xatolik yuz berdi.</p>';
       }
     }
 
-    // Qidiruv ostida taxminiy tavsiyalar
     searchInput.addEventListener('input', () => {
       clearTimeout(suggestTimer);
       const q = searchInput.value.trim();
@@ -746,7 +630,7 @@
               ? `<img class="suggestion-thumb" src="${item.cover}" alt="" onerror="this.style.display='none'">`
               : '';
             return `
-              <div class="suggestion-item" data-title="${escapeHtml(item.title)}">
+              <div class="suggestion-item" data-title="${escapeHtml(item.title)}" data-appid="${item.app_id || ''}">
                 ${imgTag}
                 <span class="suggestion-title">${escapeHtml(item.title)}</span>
               </div>
@@ -763,9 +647,10 @@
       const item = e.target.closest('.suggestion-item');
       if (!item) return;
       const chosenTitle = item.dataset.title;
+      const appId = item.dataset.appid || null;
       searchInput.value = chosenTitle;
       suggestionsDropdown.classList.remove('open');
-      performSearch(chosenTitle);
+      performSearch(chosenTitle, appId);
     });
 
     document.addEventListener('click', (e) => {
@@ -779,7 +664,6 @@
       if (e.key === 'Enter') performSearch();
     });
 
-    // Filtrlar: ko'p tanlash va qayta bosganda bekor qilmaslik
     filterTagsContainer.addEventListener('click', (e) => {
       const btn = e.target.closest('.tag-btn');
       if (!btn) return;
@@ -788,13 +672,11 @@
       if (tag === 'all') {
         selectedTags.clear();
       } else {
-        // Qayta bosilganda o'chib ketmaydi — faqat qo'shiladi
         selectedTags.add(tag);
       }
       applyFilters();
     });
 
-    // Filtr ostidagi "Yangilash" tugmasi -> avtomatik "Barchasi"ga qaytaradi
     resetFiltersBtn.addEventListener('click', () => {
       selectedTags.clear();
       searchInput.value = '';
@@ -802,7 +684,6 @@
       applyFilters();
     });
 
-    // Sichqoncha bilan bosib surish va bosganda ochish
     let startY = 0;
     let scrollStart = 0;
 
