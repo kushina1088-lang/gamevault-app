@@ -10,12 +10,60 @@ app = Flask(__name__)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 GAMES_FILE = os.path.join(BASE_DIR, "games.json")
 
+STEAM_APP_IDS = {
+    "left-4-dead-2": 550,
+    "gta-v": 271590,
+    "the-forest": 242760,
+    "counter-strike-2": 730,
+    "cyberpunk-2077": 1091500,
+    "witcher-3": 292030,
+    "red-dead-redemption-2": 1174180,
+    "god-of-war-2018": 1593500,
+    "far-cry-3": 220240,
+    "dying-light": 239140,
+    "metro-exodus": 412020,
+    "rust": 252490,
+    "elden-ring": 1245620,
+    "resident-evil-4": 2050650,
+    "phasmophobia": 739630,
+    "lethal-company": 1966720,
+    "terraria": 105600,
+    "skyrim": 489830,
+    "outlast": 238320,
+    "subnautica": 264710,
+    "days-gone": 1259420,
+    "ready-or-not": 1144200
+}
 
-def load_games():
-    if not os.path.exists(GAMES_FILE):
-        return []
-    with open(GAMES_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+TAG_SEARCH_TERMS = {
+    "multiplayer": ["multiplayer", "online pvp", "mmo"],
+    "co-op": ["co-op", "cooperative"],
+    "3d": ["3d action", "3d adventure"],
+    "open-world": ["open world", "sandbox"],
+    "action": ["action", "shooter"],
+    "story": ["story rich", "adventure"],
+    "survival": ["survival", "crafting"],
+    "horror": ["horror", "zombie"],
+    "rpg": ["rpg", "action rpg"]
+}
+
+STEAM_DETAILS_CACHE = {}
+LINKS_CACHE = {}
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Accept-Language": "en-US,en;q=0.9,ru;q=0.8"
+}
+
+
+def fetch_text(url, timeout=6):
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="ignore")
+
+
+def fetch_json(url, timeout=5):
+    return json.loads(fetch_text(url, timeout=timeout))
 
 
 def slugify(text):
@@ -29,149 +77,171 @@ def slugify_underscore(text):
     return slugify(text).replace("-", "_")
 
 
-def fetch_json(url, timeout=5):
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
-
-
-def search_steam_items(query, limit=6):
+def search_steam_items(query, limit=15):
     encoded = urllib.parse.quote(query)
     url = f"https://store.steampowered.com/api/storesearch/?term={encoded}&l=english&cc=US"
     try:
-        data = fetch_json(url, timeout=4)
+        data = fetch_json(url, timeout=5)
         return data.get("items", [])[:limit]
     except Exception:
         return []
 
 
 def fetch_steam_app_details(app_id):
+    if app_id in STEAM_DETAILS_CACHE:
+        return STEAM_DETAILS_CACHE[app_id]
     url = f"https://store.steampowered.com/api/appdetails?appids={app_id}&l=english"
     try:
-        data = fetch_json(url, timeout=5)
+        data = fetch_json(url, timeout=6)
         app_block = data.get(str(app_id), {})
-        if not app_block.get("success"):
-            return None
-        return app_block.get("data")
+        if app_block.get("success"):
+            STEAM_DETAILS_CACHE[app_id] = app_block.get("data")
+            return STEAM_DETAILS_CACHE[app_id]
     except Exception:
-        return None
+        pass
+    STEAM_DETAILS_CACHE[app_id] = None
+    return None
 
 
-def build_direct_links(title, steam_app_id=None):
-    slug_dash = slugify(title)
+def find_byxatab_direct_url(title):
+    encoded = urllib.parse.quote(title)
+    search_url = f"https://byxatab.com/index.php?do=search&subaction=search&story={encoded}"
+    try:
+        html = fetch_text(search_url, timeout=5)
+        matches = re.findall(
+            r'href="(https?://byxatab\.com/games/torrent_igry/[^"]+/[\d-]+)"',
+            html
+        )
+        if matches:
+            return matches[0]
+    except Exception:
+        pass
+    return search_url
+
+
+def find_fitgirl_direct_url(title):
+    encoded = urllib.parse.quote(title)
+    slug = slugify(title)
+    domains = ["https://fitgirl-repacks.site", "https://fitgirlrepacks.co"]
+
+    for domain in domains:
+        try:
+            api_url = f"{domain}/wp-json/wp/v2/posts?search={encoded}&per_page=5"
+            posts = fetch_json(api_url, timeout=4)
+            if isinstance(posts, list) and posts:
+                title_lower = title.lower()
+                for p in posts:
+                    rendered = p.get("title", {}).get("rendered", "").lower()
+                    link = p.get("link", "")
+                    if title_lower in rendered and link:
+                        return link
+                if posts[0].get("link"):
+                    return posts[0]["link"]
+        except Exception:
+            continue
+
+    return f"https://fitgirl-repacks.site/{slug}/" if slug else "https://fitgirl-repacks.site/"
+
+
+def resolve_all_links(title, steam_app_id=None):
+    cache_key = f"{title.lower()}::{steam_app_id}"
+    if cache_key in LINKS_CACHE:
+        return LINKS_CACHE[cache_key]
+
     slug_under = slugify_underscore(title)
     if steam_app_id:
         steam_url = f"https://store.steampowered.com/app/{steam_app_id}/{slug_under}/"
     else:
         steam_url = f"https://store.steampowered.com/search/?term={urllib.parse.quote(title)}"
 
-    return [
-        {
-            "label": "Steam",
-            "url": steam_url
-        },
-        {
-            "label": "FitGirl Repacks",
-            "url": f"https://fitgirl-repacks.site/{slug_dash}/"
-        },
-        {
-            "label": "byXatab",
-            "url": f"https://byxatab.com/games/torrent_igry/action/{slug_under}/"
-        }
+    fitgirl_url = find_fitgirl_direct_url(title)
+    byxatab_url = find_byxatab_direct_url(title)
+
+    links = [
+        {"label": "Steam", "url": steam_url},
+        {"label": "FitGirl Repacks", "url": fitgirl_url},
+        {"label": "byXatab", "url": byxatab_url}
     ]
+    LINKS_CACHE[cache_key] = links
+    return links
 
 
-def build_dynamic_game(query_title):
-    clean_title = query_title.strip()
-    steam_items = search_steam_items(clean_title, limit=1)
+def steam_item_to_game(item, tags=None):
+    app_id = item.get("id")
+    real_title = item.get("name") or "O'yin"
+    cover = f"https://cdn.cloudflare.steamstatic.com/steam/apps/{app_id}/header.jpg" if app_id else (item.get("tiny_image") or "")
 
-    if steam_items:
-        item = steam_items[0]
-        app_id = item.get("id")
-        real_title = item.get("name") or clean_title
-        cover = item.get("tiny_image") or ""
-        screenshots = []
-        description = f"{real_title} — o'yin sahifasi va yuklab olish manbalari."
-        release_date = "2020"
-        tags = ["3d", "action"]
+    return {
+        "id": slugify(real_title) or f"steam-{app_id}",
+        "steam_app_id": app_id,
+        "title": real_title,
+        "description": f"{real_title} — o'yin haqida ma'lumot va yuklab olish sahifalari.",
+        "release_date": "—",
+        "size": "Manbaga qarab",
+        "rating": "9.0",
+        "is_popular": False,
+        "is_new": False,
+        "cover": cover,
+        "screenshots": [],
+        "tags": tags or ["action"],
+        "min_specs": {
+            "cpu": "Intel Core i3 / AMD Ryzen 3",
+            "gpu": "NVIDIA GTX 750 Ti / AMD RX 550",
+            "ram": "8 GB"
+        },
+        "max_specs": {
+            "cpu": "Intel Core i5 / AMD Ryzen 5",
+            "gpu": "NVIDIA GTX 1060 / AMD RX 580",
+            "ram": "16 GB"
+        },
+        "links": []
+    }
 
+
+def enrich_full_game(game):
+    gid = game.get("id", "")
+    title = game.get("title", "")
+    app_id = game.get("steam_app_id") or STEAM_APP_IDS.get(gid)
+
+    if not app_id and game.get("cover"):
+        m = re.search(r"/apps/(\d+)/", game["cover"])
+        if m:
+            app_id = int(m.group(1))
+
+    if not app_id and title:
+        items = search_steam_items(title, limit=1)
+        if items:
+            app_id = items[0].get("id")
+
+    if app_id:
         details = fetch_steam_app_details(app_id)
         if details:
-            real_title = details.get("name") or real_title
-            cover = details.get("header_image") or cover
+            if details.get("header_image"):
+                game["cover"] = details["header_image"]
             short_desc = details.get("short_description") or ""
             if short_desc:
-                description = re.sub(r"<[^<]+?>", "", short_desc).strip()
+                game["description"] = re.sub(r"<[^<]+?>", "", short_desc).strip()
             rel = details.get("release_date", {})
             if rel.get("date"):
-                release_date = rel.get("date")
+                game["release_date"] = rel.get("date")
             raw_shots = details.get("screenshots", [])[:5]
-            screenshots = [
+            shots = [
                 s.get("path_thumbnail") or s.get("path_full")
                 for s in raw_shots
                 if s.get("path_thumbnail") or s.get("path_full")
             ]
-            genres = [g.get("description", "").lower() for g in details.get("genres", [])]
-            if any("multiplayer" in g or "massively" in g for g in genres):
-                tags.append("multiplayer")
-            if any("rpg" in g for g in genres):
-                tags.append("rpg")
-            if any("adventure" in g for g in genres):
-                tags.append("story")
+            if shots:
+                game["screenshots"] = shots
 
-        return {
-            "id": slugify(real_title) or f"steam-{app_id}",
-            "title": real_title,
-            "description": description,
-            "release_date": release_date,
-            "size": "Manbaga qarab",
-            "rating": "9.0",
-            "is_popular": False,
-            "is_new": False,
-            "cover": cover,
-            "screenshots": screenshots[:5],
-            "tags": list(dict.fromkeys(tags)),
-            "min_specs": {
-                "cpu": "Intel Core i3 / AMD Ryzen 3",
-                "gpu": "NVIDIA GTX 750 Ti / AMD RX 550",
-                "ram": "8 GB"
-            },
-            "max_specs": {
-                "cpu": "Intel Core i5 / AMD Ryzen 5",
-                "gpu": "NVIDIA GTX 1060 / AMD RX 580",
-                "ram": "16 GB"
-            },
-            "links": build_direct_links(real_title, steam_app_id=app_id)
-        }
+    game["links"] = resolve_all_links(title, steam_app_id=app_id)
+    return game
 
-    # Agar Steam bazasidan ham rasm topilmasa — begona rasm qo'yilmaydi!
-    return {
-        "id": slugify(clean_title) or "custom-game",
-        "title": clean_title,
-        "description": f"{clean_title} — to'g'ridan-to'g'ri yuklab olish sahifalari.",
-        "release_date": "—",
-        "size": "Manbaga qarab",
-        "rating": "—",
-        "is_popular": False,
-        "is_new": False,
-        "cover": "",
-        "screenshots": [],
-        "tags": ["action"],
-        "min_specs": {
-            "cpu": "Manbada ko'rsatilgan",
-            "gpu": "Manbada ko'rsatilgan",
-            "ram": "Manbada ko'rsatilgan"
-        },
-        "max_specs": {
-            "cpu": "Manbada ko'rsatilgan",
-            "gpu": "Manbada ko'rsatilgan",
-            "ram": "Manbada ko'rsatilgan"
-        },
-        "links": build_direct_links(clean_title, steam_app_id=None)
-    }
+
+def load_raw_games():
+    if not os.path.exists(GAMES_FILE):
+        return []
+    with open(GAMES_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
 
 
 @app.route("/")
@@ -181,7 +251,67 @@ def index():
 
 @app.route("/api/games")
 def api_games():
-    return jsonify(load_games())
+    return jsonify(load_raw_games())
+
+
+@app.route("/api/game-details")
+def api_game_details():
+    title = request.args.get("title", "").strip()
+    gid = request.args.get("id", "").strip()
+    app_id = request.args.get("app_id", "").strip()
+
+    for g in load_raw_games():
+        if (gid and g.get("id") == gid) or (title and g.get("title", "").lower() == title.lower()):
+            return jsonify(enrich_full_game(g))
+
+    base = {
+        "id": gid or slugify(title),
+        "steam_app_id": int(app_id) if app_id.isdigit() else None,
+        "title": title,
+        "description": f"{title} — yuklab olish sahifalari.",
+        "release_date": "—",
+        "size": "Manbaga qarab",
+        "rating": "9.0",
+        "cover": f"https://cdn.cloudflare.steamstatic.com/steam/apps/{app_id}/header.jpg" if app_id.isdigit() else "",
+        "screenshots": [],
+        "tags": ["action"],
+        "min_specs": {"cpu": "Intel Core i3 / AMD Ryzen 3", "gpu": "NVIDIA GTX 750 Ti", "ram": "8 GB"},
+        "max_specs": {"cpu": "Intel Core i5 / AMD Ryzen 5", "gpu": "NVIDIA GTX 1060", "ram": "16 GB"},
+        "links": []
+    }
+    return jsonify(enrich_full_game(base))
+
+
+@app.route("/api/filter")
+def api_filter():
+    raw_tags = request.args.get("tags", "").strip()
+    if not raw_tags:
+        return jsonify(load_raw_games())
+
+    tags = [t.strip().lower() for t in raw_tags.split(",") if t.strip()]
+    results = []
+    seen = set()
+
+    # Filtr buyrugi berilganda katalogdagi tayyor ro'yxatga yopishmasdan,
+    # to'g'ridan-to'g'ri global Steam bazasidan istalgan o'yinlarni qidiramiz
+    queries = []
+    for t in tags:
+        queries.extend(TAG_SEARCH_TERMS.get(t, [t]))
+    if len(tags) > 1:
+        queries.insert(0, " ".join(TAG_SEARCH_TERMS.get(t, [t])[0] for t in tags))
+
+    for q_term in queries:
+        for item in search_steam_items(q_term, limit=15):
+            title = item.get("name", "").strip()
+            if title and title.lower() not in seen:
+                results.append(steam_item_to_game(item, tags=tags))
+                seen.add(title.lower())
+            if len(results) >= 24:
+                break
+        if len(results) >= 24:
+            break
+
+    return jsonify(results)
 
 
 @app.route("/api/suggest")
@@ -191,34 +321,32 @@ def api_suggest():
         return jsonify([])
 
     q_lower = q.lower()
-    games = load_games()
     suggestions = []
     seen_titles = set()
 
-    for g in games:
+    for g in load_raw_games():
         title = g.get("title", "")
         if q_lower in title.lower() and title.lower() not in seen_titles:
             suggestions.append({
                 "id": g.get("id"),
                 "title": title,
                 "cover": g.get("cover", ""),
-                "source": "local"
+                "app_id": STEAM_APP_IDS.get(g.get("id"), "")
             })
             seen_titles.add(title.lower())
 
-    if len(suggestions) < 6:
-        steam_items = search_steam_items(q, limit=6)
-        for item in steam_items:
+    if len(suggestions) < 7:
+        for item in search_steam_items(q, limit=7):
             title = item.get("name", "").strip()
             if title and title.lower() not in seen_titles:
                 suggestions.append({
                     "id": slugify(title),
                     "title": title,
                     "cover": item.get("tiny_image", ""),
-                    "source": "steam"
+                    "app_id": item.get("id", "")
                 })
                 seen_titles.add(title.lower())
-            if len(suggestions) >= 6:
+            if len(suggestions) >= 7:
                 break
 
     return jsonify(suggestions)
@@ -228,23 +356,40 @@ def api_suggest():
 def api_search():
     q = request.args.get("q", "").strip()
     if not q:
-        return jsonify(load_games())
+        return jsonify(load_raw_games())
 
     q_lower = q.lower()
-    games = load_games()
-    matched = [
-        g for g in games
-        if q_lower in g.get("title", "").lower()
-        or any(q_lower in t.lower() for t in g.get("tags", []))
-    ]
+    results = []
+    seen = set()
 
-    exact_found = any(g.get("title", "").lower() == q_lower for g in matched)
-    if not matched or not exact_found:
-        dynamic_game = build_dynamic_game(q)
-        if not any(g.get("title", "").lower() == dynamic_game["title"].lower() for g in matched):
-            matched.insert(0, dynamic_game)
+    for g in load_raw_games():
+        if q_lower in g.get("title", "").lower() or any(q_lower in t.lower() for t in g.get("tags", [])):
+            results.append(g)
+            seen.add(g.get("title", "").lower())
 
-    return jsonify(matched)
+    for item in search_steam_items(q, limit=12):
+        title = item.get("name", "").strip()
+        if title and title.lower() not in seen:
+            results.append(steam_item_to_game(item))
+            seen.add(title.lower())
+
+    if not results:
+        results.append({
+            "id": slugify(q),
+            "title": q,
+            "description": f"{q} — to'g'ridan-to'g'ri yuklab olish sahifalari.",
+            "release_date": "—",
+            "size": "Manbaga qarab",
+            "rating": "—",
+            "cover": "",
+            "screenshots": [],
+            "tags": ["action"],
+            "min_specs": {"cpu": "Manbada ko'rsatilgan", "gpu": "Manbada ko'rsatilgan", "ram": "Manbada ko'rsatilgan"},
+            "max_specs": {"cpu": "Manbada ko'rsatilgan", "gpu": "Manbada ko'rsatilgan", "ram": "Manbada ko'rsatilgan"},
+            "links": []
+        })
+
+    return jsonify(results)
 
 
 if __name__ == "__main__":
