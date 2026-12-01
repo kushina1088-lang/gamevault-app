@@ -9,9 +9,7 @@ from flask import Flask, jsonify, render_template, request
 app = Flask(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-GAMES_FILE = os.path.join(BASE_DIR, "games.json")
 
-# 100+ mashhur PC o'yinlarning aniq Steam AppID va nomlari
 CURATED_100_GAMES = [
     (271590, "Grand Theft Auto V", ["story", "multiplayer", "gun", "3d", "open-world", "action"]),
     (550, "Left 4 Dead 2", ["multiplayer", "co-op", "3d", "gun", "horror", "action"]),
@@ -112,12 +110,7 @@ CURATED_100_GAMES = [
     (892970, "Valheim", ["survival", "multiplayer", "co-op", "3d", "open-world", "rpg"]),
     (275850, "No Man's Sky", ["survival", "multiplayer", "co-op", "3d", "open-world"]),
     (1623730, "Palworld", ["survival", "multiplayer", "co-op", "3d", "open-world", "rpg"]),
-    (548430, "Deep Rock Galactic", ["co-op", "multiplayer", "gun", "3d", "action"]),
-    (553850, "HELLDIVERS 2", ["co-op", "multiplayer", "gun", "3d", "action"]),
-    (648800, "Raft", ["survival", "co-op", "multiplayer", "3d", "open-world"]),
-    (413150, "Stardew Valley", ["2d", "co-op", "multiplayer", "rpg"]),
-    (4000, "Garry's Mod", ["multiplayer", "co-op", "3d", "open-world"]),
-    (620, "Portal 2", ["story", "co-op", "3d"])
+    (548430, "Deep Rock Galactic", ["co-op", "multiplayer", "gun", "3d", "action"])
 ]
 
 TAG_SEARCH_TERMS = {
@@ -160,6 +153,44 @@ def slugify(text):
 
 def slugify_underscore(text):
     return slugify(text).replace("-", "_")
+
+
+def clean_req_line(raw_html):
+    txt = re.sub(r"<[^>]+>", " ", raw_html or "")
+    txt = re.sub(r"&[a-z0-9#]+;", " ", txt, flags=re.I)
+    txt = re.sub(r"\s+", " ", txt).strip()
+    return txt
+
+
+def parse_steam_specs(pc_req_block):
+    if not isinstance(pc_req_block, dict):
+        return None
+    raw = (pc_req_block.get("minimum") or "") + " " + (pc_req_block.get("recommended") or "")
+    clean = clean_req_line(raw)
+    if not clean:
+        return None
+
+    cpu_match = re.search(
+        r"(?:Processor|CPU)\s*:?\s*([^.;\n]+?)(?=\s*(?:Memory|RAM|Graphics|Video Card|GPU|DirectX|Storage|Hard Drive|$))",
+        clean,
+        flags=re.I
+    )
+    gpu_match = re.search(
+        r"(?:Graphics|Video Card|GPU)\s*:?\s*([^.;\n]+?)(?=\s*(?:DirectX|Network|Storage|Hard Drive|Sound Card|Additional Notes|$))",
+        clean,
+        flags=re.I
+    )
+    ram_match = re.search(
+        r"(?:Memory|RAM)\s*:?\s*([^.;\n]+?)(?=\s*(?:Graphics|Video Card|GPU|DirectX|Storage|Hard Drive|$))",
+        clean,
+        flags=re.I
+    )
+
+    return {
+        "cpu": cpu_match.group(1).strip() if cpu_match else "Steam talablariga qarang",
+        "gpu": gpu_match.group(1).strip() if gpu_match else "Steam talablariga qarang",
+        "ram": ram_match.group(1).strip() if ram_match else "8 GB"
+    }
 
 
 def decode_bing_url(raw_link):
@@ -294,7 +325,7 @@ def resolve_all_links(title, steam_app_id=None):
     return links
 
 
-def build_default_catalog():
+def build_hundred_catalog():
     catalog = []
     seen = set()
     for app_id, title, tags in CURATED_100_GAMES[:100]:
@@ -306,7 +337,7 @@ def build_default_catalog():
             "id": slugify(title) or f"steam-{app_id}",
             "steam_app_id": app_id,
             "title": title,
-            "description": f"{title} — o'yin haqida batafsil ma'lumot, kadrlar va yuklab olish sahifalari.",
+            "description": f"{title} — o'yin haqida ma'lumot, kadrlar va yuklab olish sahifalari.",
             "release_date": "—",
             "size": "Manbaga qarab",
             "rating": "9.2",
@@ -330,11 +361,7 @@ def build_default_catalog():
     return catalog
 
 
-DEFAULT_CATALOG = build_default_catalog()
-
-
-def load_raw_games():
-    return DEFAULT_CATALOG
+HUNDRED_CATALOG = build_hundred_catalog()
 
 
 def steam_item_to_game(item, tags=None):
@@ -382,6 +409,8 @@ def enrich_full_game(game):
         items = search_steam_items(title, limit=1)
         if items:
             app_id = items[0].get("id")
+            if app_id and not game.get("cover"):
+                game["cover"] = f"https://cdn.cloudflare.steamstatic.com/steam/apps/{app_id}/header.jpg"
 
     if app_id:
         details = fetch_steam_app_details(app_id)
@@ -403,6 +432,10 @@ def enrich_full_game(game):
             if shots:
                 game["screenshots"] = shots
 
+            min_parsed = parse_steam_specs(details.get("pc_requirements"))
+            if min_parsed:
+                game["min_specs"] = min_parsed
+
     game["links"] = resolve_all_links(title, steam_app_id=app_id)
     return game
 
@@ -414,7 +447,7 @@ def index():
 
 @app.route("/api/games")
 def api_games():
-    return jsonify(load_raw_games())
+    return jsonify(HUNDRED_CATALOG)
 
 
 @app.route("/api/game-details")
@@ -423,7 +456,7 @@ def api_game_details():
     gid = request.args.get("id", "").strip()
     app_id = request.args.get("app_id", "").strip()
 
-    for g in load_raw_games():
+    for g in HUNDRED_CATALOG:
         if (gid and g.get("id") == gid) or (title and g.get("title", "").lower() == title.lower()):
             return jsonify(enrich_full_game(dict(g)))
 
@@ -431,7 +464,7 @@ def api_game_details():
         "id": gid or slugify(title),
         "steam_app_id": int(app_id) if app_id.isdigit() else None,
         "title": title,
-        "description": f"{title} — yuklab olish sahifalari.",
+        "description": f"{title} — o'yin haqida ma'lumot va yuklab olish sahifalari.",
         "release_date": "—",
         "size": "Manbaga qarab",
         "rating": "9.0",
@@ -449,17 +482,16 @@ def api_game_details():
 def api_filter():
     raw_tags = request.args.get("tags", "").strip()
     if not raw_tags:
-        return jsonify(load_raw_games())
+        return jsonify(HUNDRED_CATALOG)
 
     tags = [t.strip().lower() for t in raw_tags.split(",") if t.strip()]
     results = []
     seen = set()
 
+    # Filtr 100 ta o'yinga yopishib qolmasdan, global Steam bazasidan istalgan o'yinlarni qidiradi
     queries = []
     for t in tags:
         queries.extend(TAG_SEARCH_TERMS.get(t, [t]))
-    if len(tags) > 1:
-        queries.insert(0, " ".join(TAG_SEARCH_TERMS.get(t, [t])[0] for t in tags))
 
     for q_term in queries:
         for item in search_steam_items(q_term, limit=15):
@@ -467,10 +499,18 @@ def api_filter():
             if title and title.lower() not in seen:
                 results.append(steam_item_to_game(item, tags=tags))
                 seen.add(title.lower())
-            if len(results) >= 30:
+            if len(results) >= 36:
                 break
-        if len(results) >= 30:
+        if len(results) >= 36:
             break
+
+    # Zaxira sifatida 100 talik katalogdagi mos o'yinlardan ham qo'shib beramiz (hech qachon 0 ta chiqmaydi)
+    if len(results) < 12:
+        for g in HUNDRED_CATALOG:
+            if any(t in [x.lower() for x in g.get("tags", [])] for t in tags):
+                if g["title"].lower() not in seen:
+                    results.append(g)
+                    seen.add(g["title"].lower())
 
     return jsonify(results)
 
@@ -483,32 +523,32 @@ def api_suggest():
 
     q_lower = q.lower()
     suggestions = []
-    seen_titles = set()
+    seen = set()
 
-    for g in load_raw_games():
+    for g in HUNDRED_CATALOG:
         title = g.get("title", "")
-        if q_lower in title.lower() and title.lower() not in seen_titles:
+        if q_lower in title.lower() and title.lower() not in seen:
             suggestions.append({
                 "id": g.get("id"),
                 "title": title,
                 "cover": g.get("cover", ""),
                 "app_id": g.get("steam_app_id", "")
             })
-            seen_titles.add(title.lower())
+            seen.add(title.lower())
         if len(suggestions) >= 5:
             break
 
     if len(suggestions) < 8:
         for item in search_steam_items(q, limit=8):
             title = item.get("name", "").strip()
-            if title and title.lower() not in seen_titles:
+            if title and title.lower() not in seen:
                 suggestions.append({
                     "id": slugify(title),
                     "title": title,
                     "cover": item.get("tiny_image", ""),
                     "app_id": item.get("id", "")
                 })
-                seen_titles.add(title.lower())
+                seen.add(title.lower())
             if len(suggestions) >= 8:
                 break
 
@@ -519,13 +559,13 @@ def api_suggest():
 def api_search():
     q = request.args.get("q", "").strip()
     if not q:
-        return jsonify(load_raw_games())
+        return jsonify(HUNDRED_CATALOG)
 
     q_lower = q.lower()
     results = []
     seen = set()
 
-    for g in load_raw_games():
+    for g in HUNDRED_CATALOG:
         if q_lower in g.get("title", "").lower():
             results.append(g)
             seen.add(g.get("title", "").lower())
@@ -540,15 +580,15 @@ def api_search():
         results.append({
             "id": slugify(q),
             "title": q,
-            "description": f"{q} — to'g'ridan-to'g'ri yuklab olish sahifalari.",
+            "description": f"{q} — o'yin haqida ma'lumot va yuklab olish sahifalari.",
             "release_date": "—",
             "size": "Manbaga qarab",
             "rating": "—",
             "cover": "",
             "screenshots": [],
             "tags": ["action"],
-            "min_specs": {"cpu": "Manbada ko'rsatilgan", "gpu": "Manbada ko'rsatilgan", "ram": "Manbada ko'rsatilgan"},
-            "max_specs": {"cpu": "Manbada ko'rsatilgan", "gpu": "Manbada ko'rsatilgan", "ram": "Manbada ko'rsatilgan"},
+            "min_specs": {"cpu": "Intel Core i3 / AMD Ryzen 3", "gpu": "NVIDIA GTX 750 Ti", "ram": "8 GB"},
+            "max_specs": {"cpu": "Intel Core i5 / AMD Ryzen 5", "gpu": "NVIDIA GTX 1060", "ram": "16 GB"},
             "links": []
         })
 
