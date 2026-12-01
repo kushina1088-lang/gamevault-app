@@ -179,7 +179,7 @@
 
     .gold-founders-btn:hover { transform: scale(1.06); }
 
-    /* Premyera o'yinlar karuseli */
+    /* Premyera o'yinlar karuseli va < ... > tugmalari */
     .premiere-section { margin-bottom: 18px; }
     .premiere-header {
       display: flex;
@@ -194,13 +194,41 @@
       align-items: center;
       gap: 6px;
     }
-    .premiere-dots { display: flex; gap: 5px; }
+    .premiere-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .premiere-arrow {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s, color 0.18s;
+      user-select: none;
+    }
+    .premiere-arrow:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111827;
+    }
+    .premiere-dots { display: flex; align-items: center; gap: 5px; }
     .premiere-dot {
       width: 7px;
       height: 7px;
       border-radius: 999px;
       background: var(--border);
       transition: all 0.25s;
+      cursor: pointer;
     }
     .premiere-dot.active { width: 18px; background: var(--accent); }
 
@@ -828,7 +856,11 @@
       <div class="premiere-section">
         <div class="premiere-header">
           <h2>🔥 Steam Premyeralar</h2>
-          <div class="premiere-dots" id="premiereDots"></div>
+          <div class="premiere-nav">
+            <button type="button" class="premiere-arrow" id="premierePrevBtn" aria-label="Oldingi">&#8249;</button>
+            <div class="premiere-dots" id="premiereDots"></div>
+            <button type="button" class="premiere-arrow" id="premiereNextBtn" aria-label="Keyingi">&#8250;</button>
+          </div>
         </div>
         <div class="premiere-track" id="premiereTrack"></div>
       </div>
@@ -1005,6 +1037,8 @@
 
       const premiereTrack = document.getElementById('premiereTrack');
       const premiereDots = document.getElementById('premiereDots');
+      const premierePrevBtn = document.getElementById('premierePrevBtn');
+      const premiereNextBtn = document.getElementById('premiereNextBtn');
       const searchInput = document.getElementById('searchInput');
       const searchBtn = document.getElementById('searchBtn');
       const suggestionsDropdown = document.getElementById('suggestionsDropdown');
@@ -1088,6 +1122,49 @@
         });
       });
 
+      function goToPremiere(idx) {
+        if (!premiereList.length) return;
+        premiereIndex = (idx + premiereList.length) % premiereList.length;
+        const card = premiereTrack.children[premiereIndex];
+        if (card) {
+          premiereTrack.scrollTo({ left: card.offsetLeft - 16, behavior: 'smooth' });
+        }
+        const dots = premiereDots.querySelectorAll('.premiere-dot');
+        dots.forEach(function (d, i) {
+          d.classList.toggle('active', i === premiereIndex);
+        });
+      }
+
+      function startPremiereAutoPlay() {
+        clearInterval(premiereTimer);
+        premiereTimer = setInterval(function () {
+          if (!premiereList.length) return;
+          goToPremiere(premiereIndex + 1);
+        }, 3800);
+      }
+
+      if (premierePrevBtn) {
+        premierePrevBtn.addEventListener('click', function () {
+          goToPremiere(premiereIndex - 1);
+          startPremiereAutoPlay();
+        });
+      }
+
+      if (premiereNextBtn) {
+        premiereNextBtn.addEventListener('click', function () {
+          goToPremiere(premiereIndex + 1);
+          startPremiereAutoPlay();
+        });
+      }
+
+      premiereDots.addEventListener('click', function (e) {
+        const dot = e.target.closest('.premiere-dot');
+        if (!dot) return;
+        const idx = Number(dot.dataset.dotIndex);
+        goToPremiere(idx);
+        startPremiereAutoPlay();
+      });
+
       async function loadPremieres() {
         try {
           const res = await fetch('/api/premieres');
@@ -1100,12 +1177,12 @@
       function renderPremieres() {
         if (!Array.isArray(premiereList) || !premiereList.length) return;
         premiereTrack.innerHTML = premiereList.map(function (p, idx) {
-          const fallbackImg = p.steam_app_id
-            ? 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + p.steam_app_id + '/header.jpg'
-            : '';
+          const aid = p.steam_app_id || '';
+          const fb1 = aid ? ('https://cdn.cloudflare.steamstatic.com/steam/apps/' + aid + '/header.jpg') : '';
+          const fb2 = aid ? ('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + aid + '/header.jpg') : '';
           return (
             '<div class="premiere-card" data-pindex="' + idx + '">' +
-              '<img src="' + p.cover + '" alt="" loading="lazy" data-fallback="' + fallbackImg + '" onerror="if(this.dataset.fallback && !this.dataset.tried){this.dataset.tried=\'1\';this.src=this.dataset.fallback;}else{this.style.display=\'none\';}">' +
+              '<img src="' + p.cover + '" alt="" loading="lazy" data-fb1="' + fb1 + '" data-fb2="' + fb2 + '" onerror="if(!this.dataset.s){this.dataset.s=\'1\';if(this.dataset.fb1)this.src=this.dataset.fb1;}else if(this.dataset.s===\'1\'){this.dataset.s=\'2\';if(this.dataset.fb2)this.src=this.dataset.fb2;}else{this.style.display=\'none\';}">' +
               '<div class="premiere-overlay">' +
                 '<span class="premiere-tag">🔥 ' + escapeHtml(p.badge || 'PREMYERA') + '</span>' +
                 '<div class="premiere-bottom">' +
@@ -1121,22 +1198,10 @@
         }).join('');
 
         premiereDots.innerHTML = premiereList.map(function (_, idx) {
-          return '<span class="premiere-dot ' + (idx === 0 ? 'active' : '') + '"></span>';
+          return '<span class="premiere-dot ' + (idx === 0 ? 'active' : '') + '" data-dot-index="' + idx + '"></span>';
         }).join('');
 
-        clearInterval(premiereTimer);
-        premiereTimer = setInterval(function () {
-          if (!premiereList.length) return;
-          premiereIndex = (premiereIndex + 1) % premiereList.length;
-          const card = premiereTrack.children[premiereIndex];
-          if (card) {
-            premiereTrack.scrollTo({ left: card.offsetLeft - 16, behavior: 'smooth' });
-            const dots = premiereDots.querySelectorAll('.premiere-dot');
-            dots.forEach(function (d, i) {
-              d.classList.toggle('active', i === premiereIndex);
-            });
-          }
-        }, 3600);
+        startPremiereAutoPlay();
       }
 
       premiereTrack.addEventListener('click', function (e) {
