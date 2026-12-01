@@ -294,6 +294,38 @@ def fetch_steam_real_rating(app_id, details=None):
     return "—"
 
 
+def find_igruha_direct_url(title):
+    query_str = normalize_repack_query(title)
+    encoded = urllib.parse.quote_plus(query_str)
+    search_url = f"https://itorrents-igruha.org/search/{encoded}/"
+    try:
+        html = fetch_text(search_url, timeout=4)
+        matches = re.findall(r'href="((?:https?://itorrents-igruha\.org)?/[0-9]+-[^"#?]+\.html)"', html, re.I)
+        for m in matches:
+            full = m if m.startswith("http") else f"https://itorrents-igruha.org{m}"
+            if is_valid_game_page_url(full, "itorrents-igruha.org"):
+                return full
+    except Exception:
+        pass
+    return search_url
+
+
+def find_byrutgame_direct_url(title):
+    query_str = normalize_repack_query(title)
+    encoded = urllib.parse.quote_plus(query_str)
+    search_url = f"https://byrutgame.org/index.php?do=search&subaction=search&story={encoded}"
+    try:
+        html = fetch_text(search_url, timeout=4)
+        matches = re.findall(r'href="((?:https?://byrutgame\.org)?/[0-9]+-[^"#?]+\.html)"', html, re.I)
+        for m in matches:
+            full = m if m.startswith("http") else f"https://byrutgame.org{m}"
+            if is_valid_game_page_url(full, "byrutgame.org"):
+                return full
+    except Exception:
+        pass
+    return search_url
+
+
 def find_byxatab_direct_url(title):
     query_str = normalize_repack_query(title)
     encoded = urllib.parse.quote(query_str)
@@ -386,6 +418,8 @@ def resolve_all_links(title, steam_app_id=None):
         {"label": "Steam", "url": steam_url},
         {"label": "FitGirl Repacks", "url": find_fitgirl_direct_url(title)},
         {"label": "DODI Repacks", "url": find_dodi_direct_url(title)},
+        {"label": "Torrent Igruha", "url": find_igruha_direct_url(title)},
+        {"label": "ByRutgame", "url": find_byrutgame_direct_url(title)},
         {"label": "byXatab", "url": find_byxatab_direct_url(title)},
         {"label": "RuTracker", "url": find_rutracker_direct_url(title)}
     ]
