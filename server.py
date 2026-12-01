@@ -22,7 +22,7 @@ CURATED_100_GAMES = [
     (1245620, "ELDEN RING", "60 GB", "9.6", ["story", "co-op", "multiplayer", "3d", "rpg", "open-world", "action"]),
     (252490, "Rust", "35 GB", "8.9", ["survival", "multiplayer", "gun", "3d", "open-world", "action"]),
     (239140, "Dying Light", "40 GB", "9.3", ["survival", "co-op", "multiplayer", "3d", "horror", "open-world", "action"]),
-    (534380, "Dying Light 2 Stay Human", "60 GB", "8.2", ["survival", "co-op", "3d", "horror", "open-world", "action"]),
+    (534380, "Dying Light 2 Stay Human", "60 GB", "8.2", ["survival", "co-op", "multiplayer", "3d", "horror", "open-world", "action"]),
     (220240, "Far Cry 3", "15 GB", "9.3", ["story", "co-op", "gun", "3d", "open-world", "action"]),
     (298110, "Far Cry 4", "30 GB", "8.6", ["story", "co-op", "gun", "3d", "open-world", "action"]),
     (552520, "Far Cry 5", "40 GB", "8.3", ["story", "co-op", "gun", "3d", "open-world", "action"]),
@@ -112,12 +112,12 @@ CURATED_100_GAMES = [
 ]
 
 FALLBACK_PREMIERES = [
-    {"steam_app_id": 2246340, "title": "Monster Hunter Wilds", "badge": "PREMYERA", "subtitle": "Steam’da yangi premyera", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2246340/header.jpg"},
-    {"steam_app_id": 1771300, "title": "Kingdom Come: Deliverance II", "badge": "PREMYERA", "subtitle": "Steam’da yangi reliz", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1771300/header.jpg"},
-    {"steam_app_id": 2358720, "title": "Black Myth: Wukong", "badge": "PREMYERA", "subtitle": "Top Action RPG", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2358720/header.jpg"},
-    {"steam_app_id": 2183900, "title": "Warhammer 40,000: Space Marine 2", "badge": "PREMYERA", "subtitle": "Aksion & Co-op", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2183900/header.jpg"},
-    {"steam_app_id": 1643320, "title": "S.T.A.L.K.E.R. 2: Heart of Chornobyl", "badge": "PREMYERA", "subtitle": "Ochiq dunyo Survival", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1643320/header.jpg"},
-    {"steam_app_id": 2215430, "title": "Ghost of Tsushima DIRECTOR'S CUT", "badge": "PREMYERA", "subtitle": "PC reliz", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2215430/header.jpg"}
+    {"steam_app_id": 2246340, "title": "Monster Hunter Wilds", "badge": "PREMYERA", "subtitle": "Steam’da yangi premyera", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2246340/capsule_616x353.jpg"},
+    {"steam_app_id": 1771300, "title": "Kingdom Come: Deliverance II", "badge": "PREMYERA", "subtitle": "Steam’da yangi reliz", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1771300/capsule_616x353.jpg"},
+    {"steam_app_id": 2358720, "title": "Black Myth: Wukong", "badge": "PREMYERA", "subtitle": "Top Action RPG", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2358720/capsule_616x353.jpg"},
+    {"steam_app_id": 2183900, "title": "Warhammer 40,000: Space Marine 2", "badge": "PREMYERA", "subtitle": "Aksion & Co-op", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2183900/capsule_616x353.jpg"},
+    {"steam_app_id": 1643320, "title": "S.T.A.L.K.E.R. 2: Heart of Chornobyl", "badge": "PREMYERA", "subtitle": "Ochiq dunyo Survival", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1643320/capsule_616x353.jpg"},
+    {"steam_app_id": 2215430, "title": "Ghost of Tsushima DIRECTOR'S CUT", "badge": "PREMYERA", "subtitle": "PC reliz", "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2215430/capsule_616x353.jpg"}
 ]
 
 TAG_SEARCH_TERMS = {
@@ -137,6 +137,20 @@ NON_GAME_PATTERNS = re.compile(
     flags=re.I
 )
 
+SKIP_URL_PARTS = (
+    "/feed",
+    "/comments",
+    "/wp-json",
+    "/wp-content",
+    "/tag/",
+    "/category/",
+    "/author/",
+    "/page/",
+    ".xml",
+    "#",
+    "?",
+)
+
 STEAM_DETAILS_CACHE = {}
 STEAM_REVIEWS_CACHE = {}
 LINKS_CACHE = {}
@@ -150,10 +164,32 @@ HEADERS = {
 def is_likely_game_title(title):
     if not title:
         return False
+    if re.search(r"[^\x00-\x7F]", title) and not re.search(r"[a-zA-Z0-9]{3,}", title):
+        return False
     return not bool(NON_GAME_PATTERNS.search(title))
 
 
-def fetch_text(url, timeout=6):
+def is_valid_game_page_url(url, base_domain):
+    u = (url or "").strip().lower()
+    if not u.startswith("http") or base_domain not in u:
+        return False
+    path = u.split(base_domain, 1)[1].strip("/")
+    if not path or len(path) < 4:
+        return False
+    return not any(bad in u for bad in SKIP_URL_PARTS)
+
+
+def normalize_repack_query(title):
+    t = (title or "").strip()
+    low = t.lower()
+    if low == "grand theft auto v":
+        return "GTA V"
+    if low == "grand theft auto: san andreas" or "san andreas" in low:
+        return "San Andreas"
+    return t
+
+
+def fetch_text(url, timeout=5):
     req = urllib.request.Request(url, headers=HEADERS)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="ignore")
@@ -259,26 +295,29 @@ def fetch_steam_real_rating(app_id, details=None):
 
 
 def find_byxatab_direct_url(title):
-    encoded = urllib.parse.quote(title)
+    query_str = normalize_repack_query(title)
+    encoded = urllib.parse.quote(query_str)
     search_url = f"https://byxatab.com/index.php?do=search&subaction=search&story={encoded}"
     try:
-        html = fetch_text(search_url, timeout=5)
-        rel_matches = re.findall(r'href="((?:https?://byxatab\.com)?/games/torrent_igry/[^"]+/[\d-]+)"', html)
-        if rel_matches:
-            first = rel_matches[0]
-            return first if first.startswith("http") else f"https://byxatab.com{first}"
+        html = fetch_text(search_url, timeout=4)
+        rel_matches = re.findall(r'href="((?:https?://byxatab\.com)?/games/torrent_igry/[^"#?]+)"', html, re.I)
+        for m in rel_matches:
+            full = m if m.startswith("http") else f"https://byxatab.com{m}"
+            if is_valid_game_page_url(full, "byxatab.com"):
+                return full
     except Exception:
         pass
     return search_url
 
 
 def find_fitgirl_direct_url(title):
-    encoded = urllib.parse.quote(title)
+    query_str = normalize_repack_query(title)
+    encoded = urllib.parse.quote(query_str)
     search_url = f"https://fitgirl-repacks.site/?s={encoded}"
     try:
-        html = fetch_text(search_url, timeout=5)
-        for u in re.findall(r'href="(https://fitgirl-repacks\.site/[^"/?#]+/)"', html):
-            if "/tag/" not in u and "/category/" not in u and "/page/" not in u and "/author/" not in u:
+        html = fetch_text(search_url, timeout=4)
+        for u in re.findall(r'href="(https://fitgirl-repacks\.site/[a-z0-9\-]+/)"', html, re.I):
+            if is_valid_game_page_url(u, "fitgirl-repacks.site"):
                 return u
     except Exception:
         pass
@@ -286,12 +325,13 @@ def find_fitgirl_direct_url(title):
 
 
 def find_dodi_direct_url(title):
-    encoded = urllib.parse.quote(title)
+    query_str = normalize_repack_query(title)
+    encoded = urllib.parse.quote(query_str)
     search_url = f"https://dodi-repacks.site/?s={encoded}"
     try:
-        html = fetch_text(search_url, timeout=5)
-        for u in re.findall(r'href="(https://dodi-repacks\.site/[^"/?#]+/)"', html):
-            if "/tag/" not in u and "/category/" not in u and "/page/" not in u and "/author/" not in u:
+        html = fetch_text(search_url, timeout=4)
+        for u in re.findall(r'href="(https://dodi-repacks\.site/[a-z0-9\-]+/)"', html, re.I):
+            if is_valid_game_page_url(u, "dodi-repacks.site"):
                 return u
     except Exception:
         pass
@@ -471,12 +511,11 @@ def index():
 
 @app.route("/api/premieres")
 def api_premieres():
-    """Steam’dagi yangi va yaqinda chiqqan premyera o‘yinlardan 6 tasini qaytaradi."""
     premieres = []
     seen = set()
     try:
         data = fetch_json("https://store.steampowered.com/api/featuredcategories/?l=english&cc=US", timeout=5)
-        for cat_key in ("new_releases", "coming_soon", "top_sellers"):
+        for cat_key in ("top_sellers", "new_releases", "coming_soon"):
             items = data.get(cat_key, {}).get("items", [])
             for it in items:
                 aid = it.get("id")
@@ -493,7 +532,7 @@ def api_premieres():
                     "title": name,
                     "badge": badge,
                     "subtitle": "Steam’da yangi premyera",
-                    "cover": f"https://cdn.cloudflare.steamstatic.com/steam/apps/{aid}/header.jpg"
+                    "cover": f"https://cdn.cloudflare.steamstatic.com/steam/apps/{aid}/capsule_616x353.jpg"
                 })
                 if len(premieres) >= 6:
                     break
@@ -502,7 +541,7 @@ def api_premieres():
     except Exception:
         pass
 
-    if len(premieres) < 5:
+    if len(premieres) < 6:
         for fb in FALLBACK_PREMIERES:
             if fb["title"].lower() not in seen:
                 premieres.append({
