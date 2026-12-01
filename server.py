@@ -8,8 +8,6 @@ from flask import Flask, jsonify, render_template, request
 
 app = Flask(__name__)
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
 CURATED_100_GAMES = [
     (271590, "Grand Theft Auto V", ["story", "multiplayer", "gun", "3d", "open-world", "action"]),
     (550, "Left 4 Dead 2", ["multiplayer", "co-op", "3d", "gun", "horror", "action"]),
@@ -114,15 +112,15 @@ CURATED_100_GAMES = [
 ]
 
 TAG_SEARCH_TERMS = {
-    "multiplayer": ["multiplayer", "online pvp", "mmo"],
-    "co-op": ["co-op", "cooperative"],
-    "3d": ["3d action", "3d adventure"],
-    "open-world": ["open world", "sandbox"],
-    "action": ["action", "shooter"],
-    "story": ["story rich", "adventure"],
-    "survival": ["survival", "crafting"],
-    "horror": ["horror", "zombie"],
-    "rpg": ["rpg", "action rpg"]
+    "multiplayer": ["multiplayer", "online pvp", "mmo", "multiplayer action", "online co-op"],
+    "co-op": ["co-op", "cooperative", "online co-op", "local co-op", "multiplayer co-op"],
+    "3d": ["3d action", "3d adventure", "3d shooter", "3d platformer", "3d"],
+    "open-world": ["open world", "sandbox", "open world survival", "open world rpg", "exploration"],
+    "action": ["action", "shooter", "fps", "hack and slash", "action adventure"],
+    "story": ["story rich", "narrative", "adventure", "visual novel", "singleplayer"],
+    "survival": ["survival", "crafting", "survival horror", "open world survival", "base building"],
+    "horror": ["horror", "zombie", "psychological horror", "survival horror", "dark"],
+    "rpg": ["rpg", "action rpg", "jrpg", "party-based rpg", "fantasy rpg"]
 }
 
 STEAM_DETAILS_CACHE = {}
@@ -162,35 +160,35 @@ def clean_req_line(raw_html):
     return txt
 
 
-def parse_steam_specs(pc_req_block):
+def parse_steam_specs_pair(pc_req_block):
+    default_min = {"cpu": "Intel Core i3 / AMD Ryzen 3", "gpu": "NVIDIA GTX 750 Ti / AMD RX 550", "ram": "8 GB"}
+    default_rec = {"cpu": "Intel Core i5 / AMD Ryzen 5", "gpu": "NVIDIA GTX 1060 / AMD RX 580", "ram": "16 GB"}
     if not isinstance(pc_req_block, dict):
-        return None
-    raw = (pc_req_block.get("minimum") or "") + " " + (pc_req_block.get("recommended") or "")
-    clean = clean_req_line(raw)
-    if not clean:
-        return None
+        return default_min, default_rec
 
-    cpu_match = re.search(
-        r"(?:Processor|CPU)\s*:?\s*([^.;\n]+?)(?=\s*(?:Memory|RAM|Graphics|Video Card|GPU|DirectX|Storage|Hard Drive|$))",
-        clean,
-        flags=re.I
-    )
-    gpu_match = re.search(
-        r"(?:Graphics|Video Card|GPU)\s*:?\s*([^.;\n]+?)(?=\s*(?:DirectX|Network|Storage|Hard Drive|Sound Card|Additional Notes|$))",
-        clean,
-        flags=re.I
-    )
-    ram_match = re.search(
-        r"(?:Memory|RAM)\s*:?\s*([^.;\n]+?)(?=\s*(?:Graphics|Video Card|GPU|DirectX|Storage|Hard Drive|$))",
-        clean,
-        flags=re.I
-    )
+    def extract_one(html_str, fallback):
+        clean = clean_req_line(html_str)
+        if not clean:
+            return fallback
+        cpu_m = re.search(
+            r"(?:Processor|CPU)\s*:?\s*([^.;\n]+?)(?=\s*(?:Memory|RAM|Graphics|Video Card|GPU|DirectX|Storage|Hard Drive|$))",
+            clean, flags=re.I
+        )
+        gpu_m = re.search(
+            r"(?:Graphics|Video Card|GPU)\s*:?\s*([^.;\n]+?)(?=\s*(?:DirectX|Network|Storage|Hard Drive|Sound Card|Additional Notes|$))",
+            clean, flags=re.I
+        )
+        ram_m = re.search(
+            r"(?:Memory|RAM)\s*:?\s*([^.;\n]+?)(?=\s*(?:Graphics|Video Card|GPU|DirectX|Storage|Hard Drive|$))",
+            clean, flags=re.I
+        )
+        return {
+            "cpu": cpu_m.group(1).strip() if cpu_m else fallback["cpu"],
+            "gpu": gpu_m.group(1).strip() if gpu_m else fallback["gpu"],
+            "ram": ram_m.group(1).strip() if ram_m else fallback["ram"]
+        }
 
-    return {
-        "cpu": cpu_match.group(1).strip() if cpu_match else "Steam talablariga qarang",
-        "gpu": gpu_match.group(1).strip() if gpu_match else "Steam talablariga qarang",
-        "ram": ram_match.group(1).strip() if ram_match else "8 GB"
-    }
+    return extract_one(pc_req_block.get("minimum"), default_min), extract_one(pc_req_block.get("recommended"), default_rec)
 
 
 def decode_bing_url(raw_link):
@@ -276,7 +274,7 @@ def find_fitgirl_direct_url(title):
     return f"https://fitgirl-repacks.site/{slug}/" if slug else "https://fitgirl-repacks.site/"
 
 
-def search_steam_items(query, limit=15):
+def search_steam_items(query, limit=25):
     encoded = urllib.parse.quote(query)
     url = f"https://store.steampowered.com/api/storesearch/?term={encoded}&l=english&cc=US"
     try:
@@ -346,16 +344,8 @@ def build_hundred_catalog():
             "cover": f"https://cdn.cloudflare.steamstatic.com/steam/apps/{app_id}/header.jpg",
             "screenshots": [],
             "tags": tags,
-            "min_specs": {
-                "cpu": "Intel Core i3 / AMD Ryzen 3",
-                "gpu": "NVIDIA GTX 750 Ti / AMD RX 550",
-                "ram": "8 GB"
-            },
-            "max_specs": {
-                "cpu": "Intel Core i5 / AMD Ryzen 5",
-                "gpu": "NVIDIA GTX 1060 / AMD RX 580",
-                "ram": "16 GB"
-            },
+            "min_specs": {"cpu": "Intel Core i3 / AMD Ryzen 3", "gpu": "NVIDIA GTX 750 Ti / AMD RX 550", "ram": "8 GB"},
+            "max_specs": {"cpu": "Intel Core i5 / AMD Ryzen 5", "gpu": "NVIDIA GTX 1060 / AMD RX 580", "ram": "16 GB"},
             "links": []
         })
     return catalog
@@ -382,16 +372,8 @@ def steam_item_to_game(item, tags=None):
         "cover": cover,
         "screenshots": [],
         "tags": tags or ["action"],
-        "min_specs": {
-            "cpu": "Intel Core i3 / AMD Ryzen 3",
-            "gpu": "NVIDIA GTX 750 Ti / AMD RX 550",
-            "ram": "8 GB"
-        },
-        "max_specs": {
-            "cpu": "Intel Core i5 / AMD Ryzen 5",
-            "gpu": "NVIDIA GTX 1060 / AMD RX 580",
-            "ram": "16 GB"
-        },
+        "min_specs": {"cpu": "Intel Core i3 / AMD Ryzen 3", "gpu": "NVIDIA GTX 750 Ti / AMD RX 550", "ram": "8 GB"},
+        "max_specs": {"cpu": "Intel Core i5 / AMD Ryzen 5", "gpu": "NVIDIA GTX 1060 / AMD RX 580", "ram": "16 GB"},
         "links": []
     }
 
@@ -432,9 +414,9 @@ def enrich_full_game(game):
             if shots:
                 game["screenshots"] = shots
 
-            min_parsed = parse_steam_specs(details.get("pc_requirements"))
-            if min_parsed:
-                game["min_specs"] = min_parsed
+            min_s, rec_s = parse_steam_specs_pair(details.get("pc_requirements"))
+            game["min_specs"] = min_s
+            game["max_specs"] = rec_s
 
     game["links"] = resolve_all_links(title, steam_app_id=app_id)
     return game
@@ -488,31 +470,31 @@ def api_filter():
     results = []
     seen = set()
 
-    # Filtr 100 ta o'yinga yopishib qolmasdan, global Steam bazasidan istalgan o'yinlarni qidiradi
     queries = []
     for t in tags:
         queries.extend(TAG_SEARCH_TERMS.get(t, [t]))
 
     for q_term in queries:
-        for item in search_steam_items(q_term, limit=15):
+        for item in search_steam_items(q_term, limit=25):
             title = item.get("name", "").strip()
             if title and title.lower() not in seen:
                 results.append(steam_item_to_game(item, tags=tags))
                 seen.add(title.lower())
-            if len(results) >= 36:
+            if len(results) >= 100:
                 break
-        if len(results) >= 36:
+        if len(results) >= 100:
             break
 
-    # Zaxira sifatida 100 talik katalogdagi mos o'yinlardan ham qo'shib beramiz (hech qachon 0 ta chiqmaydi)
-    if len(results) < 12:
+    if len(results) < 100:
         for g in HUNDRED_CATALOG:
             if any(t in [x.lower() for x in g.get("tags", [])] for t in tags):
                 if g["title"].lower() not in seen:
                     results.append(g)
                     seen.add(g["title"].lower())
+                if len(results) >= 100:
+                    break
 
-    return jsonify(results)
+    return jsonify(results[:100])
 
 
 @app.route("/api/suggest")
@@ -570,7 +552,7 @@ def api_search():
             results.append(g)
             seen.add(g.get("title", "").lower())
 
-    for item in search_steam_items(q, limit=15):
+    for item in search_steam_items(q, limit=20):
         title = item.get("name", "").strip()
         if title and title.lower() not in seen:
             results.append(steam_item_to_game(item))
